@@ -1,283 +1,204 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chat Grupal - Clase en Línea</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f0f2f5;
-      margin: 0;
-      padding: 15px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-    }
-    /* Pantalla de registro inicial */
-    .overlay-registro {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.85);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-      padding: 20px;
-    }
-    .tarjeta-registro {
-      background: #ffffff;
-      padding: 30px;
-      border-radius: 12px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-    .tarjeta-registro h2 { margin-top: 0; color: #1e293b; }
-    .tarjeta-registro p { color: #475569; font-size: 14px; margin-bottom: 20px; }
-    .tarjeta-registro input {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 15px;
-      margin-bottom: 15px;
-    }
-    .tarjeta-registro button {
-      width: 100%;
-      padding: 12px;
-      background-color: #2563eb;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .tarjeta-registro button:hover { background-color: #1d4ed8; }
-
-    /* Contenedor principal del chat */
-    .contenedor {
-      background: #ffffff;
-      width: 100%;
-      max-width: 720px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      display: flex;
-      flex-direction: column;
-      height: 88vh;
-      overflow: hidden;
-    }
-    .cabecera {
-      background-color: #1e293b;
-      color: white;
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cabecera-info { text-align: left; }
-    .cabecera h1 { margin: 0; font-size: 19px; }
-    .estado { font-size: 13px; color: #34d399; margin-top: 4px; }
-    .btn-cambiar-nombre {
-      background: rgba(255,255,255,0.12);
-      color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.25);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn-cambiar-nombre:hover { background: rgba(255,255,255,0.22); }
-    .mensajes {
-      flex: 1;
-      padding: 15px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background-color: #e5ddd5;
-    }
-    .burbuja {
-      background: #ffffff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      max-width: 80%;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-      align-self: flex-start;
-      word-wrap: break-word;
-    }
-    .burbuja.propia { background-color: #dcf8c6; align-self: flex-end; }
-    .autor { font-weight: bold; font-size: 12px; color: #0284c7; margin-bottom: 4px; }
-    .burbuja.propia .autor { color: #15803d; }
-    .burbuja img, .burbuja video { max-width: 100%; max-height: 280px; border-radius: 8px; margin-top: 5px; display: block; }
-    .burbuja audio { max-width: 250px; margin-top: 5px; height: 36px; }
-    .hora { font-size: 10px; color: #64748b; text-align: right; margin-top: 4px; }
-    .formulario-envio { display: flex; padding: 10px; background-color: #f0f2f5; gap: 8px; align-items: center; }
-    .btn-icono {
-      background-color: #e2e8f0; border: none; border-radius: 50%; width: 42px; height: 42px;
-      font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .btn-icono:hover { background-color: #cbd5e1; }
-    .grabando { background-color: #ef4444 !important; color: white; animation: pulso 1s infinite; }
-    @keyframes pulso { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
-    .formulario-envio input[type="text"] {
-      flex: 1; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 25px; font-size: 15px; outline: none;
-    }
-    .btn-enviar {
-      background-color: #2563eb; color: white; border: none; padding: 0 20px; height: 42px;
-      border-radius: 25px; font-weight: bold; font-size: 15px; cursor: pointer;
-    }
-    .btn-enviar:hover { background-color: #1d4ed8; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Grupal - Clase en Línea</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;margin:0;padding:15px;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.85);display:flex;justify-content:center;align-items:center;z-index:1000;padding:20px}
+.tarjeta{background:#fff;padding:30px;border-radius:12px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.tarjeta h2{margin-top:0;color:#1e293b}
+.tarjeta p{color:#475569;font-size:14px;margin-bottom:20px}
+.tarjeta input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:15px}
+.tarjeta button{width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
+.contenedor{background:#fff;width:100%;max-width:720px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1);display:flex;flex-direction:column;height:88vh;overflow:hidden}
+.cabecera{background:#1e293b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.cabecera h1{margin:0;font-size:19px}
+.estado{font-size:13px;color:#34d399;margin-top:4px}
+.btn-nombre{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+.mensajes{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#e5ddd5}
+.burbuja{background:#fff;padding:10px 14px;border-radius:10px;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.1);align-self:flex-start;word-wrap:break-word}
+.burbuja.propia{background:#dcf8c6;align-self:flex-end}
+.autor{font-weight:bold;font-size:12px;color:#0284c7;margin-bottom:4px}
+.burbuja.propia .autor{color:#15803d}
+.burbuja img,.burbuja video{max-width:100%;max-height:280px;border-radius:8px;margin-top:5px;display:block}
+.burbuja audio{max-width:250px;margin-top:5px;height:36px}
+.hora{font-size:10px;color:#64748b;text-align:right;margin-top:4px}
+.form-envio{display:flex;padding:10px;background:#f0f2f5;gap:8px;align-items:center}
+.btn-ico{background:#e2e8f0;border:none;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.grabando{background:#ef4444!important;color:#fff;animation:pulso 1s infinite}
+@keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.form-envio input[type="text"]{flex:1;padding:12px 15px;border:1px solid #cbd5e1;border-radius:25px;font-size:15px;outline:none}
+.btn-enviar{background:#2563eb;color:#fff;border:none;padding:0 20px;height:42px;border-radius:25px;font-weight:bold;font-size:15px;cursor:pointer}
+</style>
 </head>
 <body>
 
-<!-- Pantalla única de registro -->
-<div class="overlay-registro" id="modalRegistro" style="display: none;">
-  <form class="tarjeta-registro" id="formRegistro">
+<div class="overlay" id="modal" style="display:none">
+  <form class="tarjeta" id="formReg">
     <h2>Bienvenido a la Clase</h2>
-    <p>Ingresa tu nombre y apellido para entrar al chat. Quedará guardado en este dispositivo.</p>
-    <input type="text" id="inputNombreRegistro" placeholder="Ej. María Pérez" required autocomplete="name">
+    <p>Escribe tu nombre para entrar. Quedará guardado en este dispositivo.</p>
+    <input type="text" id="inNombre" placeholder="Ej. María Pérez" required>
     <button type="submit">Entrar al Chat</button>
   </form>
 </div>
 
 <div class="contenedor">
   <div class="cabecera">
-    <div class="cabecera-info">
+    <div>
       <h1>Chat Grupal - Clase en Línea</h1>
-      <div class="estado" id="estadoConexion">Cargando...</div>
+      <div class="estado" id="estado">Conectando...</div>
     </div>
-    <button type="button" class="btn-cambiar-nombre" id="btnCambiarNombre">Cambiar nombre</button>
+    <button type="button" class="btn-nombre" id="btnNom">Cambiar nombre</button>
   </div>
-
-  <div class="mensajes" id="cajaMensajes"></div>
-
-  <form class="formulario-envio" id="formChat">
-    <input type="file" id="inputArchivo" accept="image/*,video/*" hidden>
-    <button type="button" class="btn-icono" id="btnArchivo" title="Enviar foto o video">📎</button>
-    <button type="button" class="btn-icono" id="btnVoz" title="Grabar nota de voz">🎤</button>
-    <input type="text" id="textoMensaje" placeholder="Escribe un mensaje..." autocomplete="off">
+  <div class="mensajes" id="caja"></div>
+  <form class="form-envio" id="formChat">
+    <input type="file" id="inFile" accept="image/*,video/*" hidden>
+    <button type="button" class="btn-ico" id="btnFile" title="Foto o video">📎</button>
+    <button type="button" class="btn-ico" id="btnVoz" title="Nota de voz">🎤</button>
+    <input type="text" id="inTxt" placeholder="Escribe un mensaje..." autocomplete="off">
     <button type="submit" class="btn-enviar">Enviar</button>
   </form>
 </div>
 
-<script type="module">
-  // 1. PEGA AQUÍ LA URL DE TU FIREBASE REALTIME DATABASE (sin barra al final)
-  const FIREBASE_DB_URL = "PEGA_AQUI_TU_URL_DE_FIREBASE";
+<script>
+const FIREBASE_URL = "PEGA_AQUI_TU_URL_DE_FIREBASE";
+const CLOUD_NAME = "b1x2v83x";
+const UPLOAD_PRESET = "chat_clase";
 
-  // 2. Tu configuración de Cloudinary
-  const CLOUD_NAME = "b1x2v83x";
-  const UPLOAD_PRESET = "chat_clase";
+let miNombre = localStorage.getItem("nombreClaseOk") || "";
+const modal = document.getElementById("modal");
+const estado = document.getElementById("estado");
+const caja = document.getElementById("caja");
+let enviarMensaje = null;
 
-  const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
-  const { initializeApp } = await import(cdn + "firebase-app.js");
-  const { getDatabase, ref, push, onChildAdded } = await import(cdn + "firebase-database.js");
-
-  const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
-  const db = getDatabase(app);
-  const mensajesRef = ref(db, "mensajes_clase");
-
-  const modalRegistro = document.getElementById("modalRegistro");
-  const formRegistro = document.getElementById("formRegistro");
-  const inputNombreRegistro = document.getElementById("inputNombreRegistro");
-  const btnCambiarNombre = document.getElementById("btnCambiarNombre");
-
-  const estado = document.getElementById("estadoConexion");
-  const caja = document.getElementById("cajaMensajes");
-  const form = document.getElementById("formChat");
-  const inputTexto = document.getElementById("textoMensaje");
-  const inputArchivo = document.getElementById("inputArchivo");
-  const btnArchivo = document.getElementById("btnArchivo");
-  const btnVoz = document.getElementById("btnVoz");
-
-  let miNombre = localStorage.getItem("nombreEstudianteClase");
-
-  function verificarRegistro() {
-    if (!miNombre) {
-      modalRegistro.style.display = "flex";
-    } else {
-      modalRegistro.style.display = "none";
-      estado.textContent = "● En línea: " + miNombre;
-    }
-  }
-
-  verificarRegistro();
-
-  // Guardar nombre por única vez
-  formRegistro.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const nombreIngresado = inputNombreRegistro.value.trim();
-    if (!nombreIngresado) return;
-    miNombre = nombreIngresado;
-    localStorage.setItem("nombreEstudianteClase", miNombre);
-    verificarRegistro();
-    cargarHistorial();
-  });
-
-  // Opción por si necesita corregir su nombre
-  btnCambiarNombre.addEventListener("click", () => {
-    inputNombreRegistro.value = miNombre || "";
-    modalRegistro.style.display = "flex";
-  });
-
-  let historialCargado = false;
-  function cargarHistorial() {
-    if (historialCargado) return;
-    historialCargado = true;
-    onChildAdded(mensajesRef, (snapshot) => {
-      const d = snapshot.val();
-      mostrar(d, d.autor === miNombre);
-    });
-  }
-
-  if (miNombre) {
-    cargarHistorial();
-  }
-
-  function hora() {
-    const d = new Date();
-    return d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0');
-  }
-
-  // Enviar texto
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!miNombre) return verificarRegistro();
-    const txt = inputTexto.value.trim();
-    if (!txt) return;
-    push(mensajesRef, { autor: miNombre, tipo: "texto", contenido: txt, hora: hora() });
-    inputTexto.value = "";
-  });
-
-  // Enviar foto o video
-  btnArchivo.addEventListener("click", () => inputArchivo.click());
-  inputArchivo.addEventListener("change", async () => {
-    if (!miNombre) return verificarRegistro();
-    const f = inputArchivo.files[0];
-    if (!f) return;
-    const tipo = f.type.startsWith("video/") ? "video" : "imagen";
-    estado.textContent = "⏳ Subiendo " + tipo + "...";
-    const url = await subir(f);
-    if (url) push(mensajesRef, { autor: miNombre, tipo, contenido: url, hora: hora() });
+function revisarNombre() {
+  if (!miNombre) {
+    modal.style.display = "flex";
+  } else {
+    modal.style.display = "none";
     estado.textContent = "● En línea: " + miNombre;
-    inputArchivo.value = "";
-  });
+  }
+}
 
-  // Enviar nota de voz
-  let rec, chunks = [], grabando = false;
-  btnVoz.addEventListener("click", async () => {
-    if (!miNombre) return verificarRegistro();
-    if (!grabando) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        rec = new MediaRecorder(stream);
-        chunks = [];
-        rec.ondataavailable = e => chunks.push(e.data);
-        rec.onstop = async () => {
-          const blob = new Blob(chunks, { type: "audio/webm" });
-          estado.textContent = "⏳ Enviando voz...";
+document.getElementById("formReg").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const val = document.getElementById("inNombre").value.trim();
+  if (!val) return;
+  miNombre = val;
+  localStorage.setItem("nombreClaseOk", miNombre);
+  revisarNombre();
+});
+
+document.getElementById("btnNom").addEventListener("click", () => {
+  document.getElementById("inNombre").value = miNombre;
+  modal.style.display = "flex";
+});
+
+revisarNombre();
+
+// Iniciar conexión (Firebase si está configurado, o MQTT en vivo si aún no)
+async function iniciarMotor() {
+  if (FIREBASE_URL.startsWith("https://")) {
+    const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
+    const { initializeApp } = await import(cdn + "firebase-app.js");
+    const { getDatabase, ref, push, onChildAdded } = await import(cdn + "firebase-database.js");
+    const app = initializeApp({ databaseURL: FIREBASE_URL });
+    const dbRef = ref(getDatabase(app), "mensajes_clase");
+    onChildAdded(dbRef, (s) => pintar(s.val()));
+    enviarMensaje = (obj) => push(dbRef, obj);
+  } else {
+    const s = document.createElement("script");
+    s.src = "https://unpkg" + ".com/mqtt/dist/mqtt.min.js";
+    s.onload = () => {
+      const CANAL = "clase/ciencias/ricardo2026/sala_ok";
+      const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
+      client.on("connect", () => client.subscribe(CANAL));
+      client.on("message", (t, m) => { if (t === CANAL) pintar(JSON.parse(m.toString())); });
+      enviarMensaje = (obj) => client.publish(CANAL, JSON.stringify(obj));
+    };
+    document.head.appendChild(s);
+  }
+}
+iniciarMotor();
+
+function hora() {
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ":" + d.getMinutes().toString().padStart(2,'0');
+}
+
+document.getElementById("formChat").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!miNombre) return revisarNombre();
+  const txt = document.getElementById("inTxt").value.trim();
+  if (!txt || !enviarMensaje) return;
+  enviarMensaje({ autor: miNombre, tipo: "texto", contenido: txt, hora: hora() });
+  document.getElementById("inTxt").value = "";
+});
+
+const inFile = document.getElementById("inFile");
+document.getElementById("btnFile").addEventListener("click", () => inFile.click());
+inFile.addEventListener("change", async () => {
+  if (!miNombre) return revisarNombre();
+  const f = inFile.files[0];
+  if (!f) return;
+  const tipo = f.type.startsWith("video/") ? "video" : "imagen";
+  estado.textContent = "⏳ Subiendo " + tipo + "...";
+  const url = await subirArchivo(f);
+  if (url && enviarMensaje) enviarMensaje({ autor: miNombre, tipo, contenido: url, hora: hora() });
+  estado.textContent = "● En línea: " + miNombre;
+  inFile.value = "";
+});
+
+let rec, chunks = [], grabando = false;
+const btnVoz = document.getElementById("btnVoz");
+btnVoz.addEventListener("click", async () => {
+  if (!miNombre) return revisarNombre();
+  if (!grabando) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec = new MediaRecorder(stream);
+      chunks = [];
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = async () => {
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        estado.textContent = "⏳ Enviando voz...";
+        const url = await subirArchivo(blob);
+        if (url && enviarMensaje) enviarMensaje({ autor: miNombre, tipo: "audio", contenido: url, hora: hora() });
+        estado.textContent = "● En línea: " + miNombre;
+        stream.getTracks().forEach(t => t.stop());
+      };
+      rec.start(); grabando = true; btnVoz.classList.add("grabando");
+      estado.textContent = "🔴 Grabando... (Pulsa de nuevo para enviar)";
+    } catch { alert("Permite el micrófono en el navegador."); }
+  } else { rec.stop(); grabando = false; btnVoz.classList.remove("grabando"); }
+});
+
+async function subirArchivo(archivo) {
+  const fd = new FormData();
+  fd.append("file", archivo);
+  fd.append("upload_preset", UPLOAD_PRESET);
+  const dom = "api.cloudinary";
+  const r = await fetch(`https://${dom}.com/v1_1/${CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
+  const data = await r.json();
+  if (!data.secure_url) { alert("Error al subir archivo: " + (data.error?.message || "Revisa Cloudinary")); return null; }
+  return data.secure_url;
+}
+
+function pintar(d) {
+  const div = document.createElement("div");
+  div.className = "burbuja" + (d.autor === miNombre ? " propia" : "");
+  let c = "";
+  if (d.tipo === "texto") { const p = document.createElement("p"); p.appendChild(document.createTextNode(d.contenido)); c = `<div>${p.innerHTML}</div>`; }
+  else if (d.tipo === "imagen") c = `<img src="${d.contenido}">`;
+  else if (d.tipo === "video") c = `<video src="${d.contenido}" controls></video>`;
+  else if (d.tipo === "audio") c = `<audio src="${d.contenido}" controls></audio>`;
+  div.innerHTML = `<div class="autor">${d.autor}</div>${c}<div class="hora">${d.hora}</div>`;
+  caja.appendChild(div);
+  caja.scrollTop = caja.scrollHeight;
+}
+</script>
+</body>
+</html>
