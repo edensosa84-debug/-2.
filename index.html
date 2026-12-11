@@ -17,13 +17,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .box p{margin:0 0 16px;font-size:14px;color:var(--sub)}
 .box input{width:100%;padding:12px;margin-bottom:14px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:16px;outline:none}
 .box button{width:100%;padding:12px;background:var(--prim);color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
-.app{background:#fff;width:100%;max-width:760px;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.app{background:#fff;width:100%;max-width:760px;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
 @media(min-width:768px){.app{height:92dvh;border-radius:18px;box-shadow:0 12px 32px rgba(15,23,42,.12)}}
-.top{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.top h1{margin:0;font-size:17px}
-.st{font-size:12px;color:#4ade80;margin-top:3px}
-.acciones{display:flex;gap:6px;align-items:center}
-.btop{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12px;white-space:nowrap}
+.top{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.top h1{margin:0;font-size:16px}
+.st{font-size:11px;color:#4ade80;margin-top:2px}
+.acciones{display:flex;gap:5px;align-items:center}
+.btop{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:6px 9px;border-radius:8px;cursor:pointer;font-size:12px;white-space:nowrap}
 .chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background-color:var(--chat);background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:20px 20px}
 .msg{background:var(--otro);padding:10px 14px;border-radius:14px;border-top-left-radius:4px;max-width:82%;align-self:flex-start;word-wrap:break-word;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .msg.yo{background:var(--yo);align-self:flex-end;border-top-left-radius:14px;border-top-right-radius:4px}
@@ -58,12 +58,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 
 <div class="app">
   <div class="top">
-    <div><h1>Chat Grupal - Clase</h1><div class="st" id="st">Conectando...</div></div>
+    <div><h1>Chat de Clase</h1><div class="st" id="st">Conectando...</div></div>
     <div class="acciones">
-      <button type="button" class="btop" id="bNotif">🔔 Avisos</button>
+      <button type="button" class="btop" id="bNotif">🔔</button>
       <button type="button" class="btop" id="bNom">Nombre</button>
     </div>
   </div>
+
   <div class="chat" id="caja"></div>
   <form class="pie" id="fChat">
     <input type="file" id="inFile" accept="image/*,video/*" hidden>
@@ -99,7 +100,6 @@ function sonarAviso() {
 document.addEventListener("touchstart", () => { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }, { once: true });
 document.addEventListener("click", () => { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }, { once: true });
 
-// Ocultar botón para siempre una vez gestionado
 if (!("Notification" in window) || Notification.permission !== "default" || localStorage.getItem("notifListo") === "1") {
   bNotif.style.display = "none";
 }
@@ -132,7 +132,7 @@ function checkNom() {
 document.getElementById("fReg").onsubmit = e => {
   e.preventDefault();
   nom = document.getElementById("inNom").value.trim();
-  if (nom) { localStorage.setItem("nomClase", nom); checkNom(); sonarAviso(); caja.innerHTML = ""; cargarMensajes(); }
+  if (nom) { localStorage.setItem("nomClase", nom); checkNom(); sonarAviso(); }
 };
 document.getElementById("bNom").onclick = () => { document.getElementById("inNom").value = nom; modal.style.display = "flex"; };
 caja.onclick = e => {
@@ -143,19 +143,23 @@ checkNom();
 
 const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
 const { initializeApp } = await import(cdn + "firebase-app.js");
-const { getDatabase, ref, push, remove, onChildAdded, onChildRemoved } = await import(cdn + "firebase-database.js");
+const { getDatabase, ref, push, remove, onValue } = await import(cdn + "firebase-database.js");
 const db = getDatabase(initializeApp({ databaseURL: FB })), lista = ref(db, "mensajes_clase"), ini = Date.now();
 
-let escuchando = false;
-function cargarMensajes() {
-  if (escuchando) return;
-  escuchando = true;
-  onChildAdded(lista, s => { const v = s.val(); pintar(s.key, v); if (v.ts > ini) avisar(v); });
-  onChildRemoved(lista, s => { const el = document.getElementById("m-" + s.key); if (el) el.remove(); });
-}
-cargarMensajes();
+onValue(lista, (snapshot) => {
+  const data = snapshot.val();
+  caja.innerHTML = "";
+  if (!data) return;
+  const entradas = Object.entries(data);
+  entradas.forEach(([id, val]) => pintar(id, val));
+  const ultimo = entradas[entradas.length - 1][1];
+  if (ultimo && ultimo.ts > ini) avisar(ultimo);
+}, (error) => {
+  st.textContent = "⚠️ Error de permisos en Firebase";
+  st.style.color = "#f87171";
+});
 
-const env = o => push(lista, { ...o, ts: Date.now() }).catch(() => alert("Error al guardar: Revisa las reglas de Firebase."));
+const env = o => push(lista, { ...o, ts: Date.now() }).catch(() => alert("No se pudo guardar. Revisa las Reglas de Firebase (.read y .write en true)."));
 const hr = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0'); };
 
 document.getElementById("fChat").onsubmit = e => {
@@ -204,7 +208,6 @@ async function subir(f) {
 }
 
 function pintar(id, d) {
-  if (document.getElementById("m-" + id)) return;
   const mio = d.a === nom;
   const esAdmin = nom.toLowerCase().includes("ricardo") || nom.toLowerCase().includes("eden");
   const div = document.createElement("div");
