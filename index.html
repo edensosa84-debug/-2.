@@ -2,202 +2,172 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat Grupal - Clase en Línea</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Chat de Clase</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f2f5;margin:0;padding:15px;display:flex;justify-content:center;align-items:center;min-height:100vh}
-.overlay{position:fixed;inset:0;background:rgba(15,23,42,.85);display:flex;justify-content:center;align-items:center;z-index:1000;padding:20px}
-.tarjeta{background:#fff;padding:30px;border-radius:12px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)}
-.tarjeta h2{margin-top:0;color:#1e293b}
-.tarjeta p{color:#475569;font-size:14px;margin-bottom:20px}
-.tarjeta input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:15px}
-.tarjeta button{width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
-.contenedor{background:#fff;width:100%;max-width:720px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1);display:flex;flex-direction:column;height:88vh;overflow:hidden}
-.cabecera{background:#1e293b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
-.cabecera h1{margin:0;font-size:19px}
-.estado{font-size:13px;color:#34d399;margin-top:4px}
-.btn-nombre{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
-.mensajes{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#e5ddd5}
-.burbuja{background:#fff;padding:10px 14px;border-radius:10px;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.1);align-self:flex-start;word-wrap:break-word}
-.burbuja.propia{background:#dcf8c6;align-self:flex-end}
-.autor{font-weight:bold;font-size:12px;color:#0284c7;margin-bottom:4px}
-.burbuja.propia .autor{color:#15803d}
-.burbuja img,.burbuja video{max-width:100%;max-height:280px;border-radius:8px;margin-top:5px;display:block}
-.burbuja audio{max-width:250px;margin-top:5px;height:36px}
-.hora{font-size:10px;color:#64748b;text-align:right;margin-top:4px}
-.form-envio{display:flex;padding:10px;background:#f0f2f5;gap:8px;align-items:center}
-.btn-ico{background:#e2e8f0;border:none;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.grabando{background:#ef4444!important;color:#fff;animation:pulso 1s infinite}
-@keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-.form-envio input[type="text"]{flex:1;padding:12px 15px;border:1px solid #cbd5e1;border-radius:25px;font-size:15px;outline:none}
-.btn-enviar{background:#2563eb;color:#fff;border:none;padding:0 20px;height:42px;border-radius:25px;font-weight:bold;font-size:15px;cursor:pointer}
+body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0;padding:10px;display:flex;justify-content:center;align-items:center;height:100vh}
+.modal,.visor{position:fixed;inset:0;display:none;justify-content:center;align-items:center;padding:20px}
+.modal{background:rgba(0,0,0,.85);z-index:10}
+.visor{background:rgba(0,0,0,.92);z-index:20;cursor:zoom-out}
+.visor img{max-width:95%;max-height:90vh;border-radius:8px}
+.box{background:#fff;padding:25px;border-radius:10px;max-width:360px;width:100%;text-align:center}
+.box input{width:100%;padding:10px;margin:12px 0;border:1px solid #ccc;border-radius:6px}
+.box button{width:100%;padding:11px;background:#2563eb;color:#fff;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.app{background:#fff;width:100%;max-width:700px;height:90vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.top{background:#1e293b;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:18px}
+.st{font-size:12px;color:#34d399;margin-top:3px}
+.bnom{background:rgba(255,255,255,.2);color:#fff;border:0;padding:6px 10px;border-radius:5px;cursor:pointer;font-size:12px}
+.chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#e5ddd5}
+.msg{background:#fff;padding:9px 13px;border-radius:10px;max-width:80%;align-self:flex-start;word-wrap:break-word;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.msg.yo{background:#dcf8c6;align-self:flex-end}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:3px}
+.aut{font-weight:bold;font-size:12px;color:#0284c7}
+.msg.yo .aut{color:#15803d}
+.del{background:0;border:0;color:#dc2626;cursor:pointer;font-size:13px;padding:0}
+.msg img{max-width:100%;max-height:260px;border-radius:6px;margin-top:4px;display:block;cursor:zoom-in}
+.msg video{max-width:100%;max-height:260px;border-radius:6px;margin-top:4px;display:block}
+.msg audio{max-width:240px;margin-top:4px;height:35px}
+.hr{font-size:10px;color:#64748b;text-align:right;margin-top:3px}
+.pie{display:flex;padding:10px;background:#f0f2f5;gap:8px;align-items:center}
+.ico{background:#e2e8f0;border:0;border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;flex-shrink:0}
+.rec{background:#ef4444!important;color:#fff}
+.pie input[type="text"]{flex:1;padding:10px 14px;border:1px solid #cbd5e1;border-radius:20px;outline:none}
+.env{background:#2563eb;color:#fff;border:0;padding:0 18px;height:40px;border-radius:20px;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
 
-<div class="overlay" id="modal" style="display:none">
-  <form class="tarjeta" id="formReg">
-    <h2>Bienvenido a la Clase</h2>
-    <p>Escribe tu nombre para entrar. Quedará guardado en este dispositivo.</p>
-    <input type="text" id="inNombre" placeholder="Ej. María Pérez" required>
-    <button type="submit">Entrar al Chat</button>
+<div class="modal" id="modal">
+  <form class="box" id="fReg">
+    <h3>Registro de Clase</h3>
+    <p>Escribe tu nombre para entrar al chat:</p>
+    <input type="text" id="inNom" placeholder="Ej. María Pérez" required>
+    <button type="submit">Entrar</button>
   </form>
 </div>
 
-<div class="contenedor">
-  <div class="cabecera">
+<div class="visor" id="visor" onclick="this.style.display='none'">
+  <img id="imgFull" src="">
+</div>
+
+<div class="app">
+  <div class="top">
     <div>
-      <h1>Chat Grupal - Clase en Línea</h1>
-      <div class="estado" id="estado">Conectando...</div>
+      <h1>Chat Grupal - Clase</h1>
+      <div class="st" id="st">Conectando...</div>
     </div>
-    <button type="button" class="btn-nombre" id="btnNom">Cambiar nombre</button>
+    <button type="button" class="bnom" id="bNom">Cambiar nombre</button>
   </div>
-  <div class="mensajes" id="caja"></div>
-  <form class="form-envio" id="formChat">
+  <div class="chat" id="caja"></div>
+  <form class="pie" id="fChat">
     <input type="file" id="inFile" accept="image/*,video/*" hidden>
-    <button type="button" class="btn-ico" id="btnFile" title="Foto o video">📎</button>
-    <button type="button" class="btn-ico" id="btnVoz" title="Nota de voz">🎤</button>
+    <button type="button" class="ico" id="bFile">📎</button>
+    <button type="button" class="ico" id="bVoz">🎤</button>
     <input type="text" id="inTxt" placeholder="Escribe un mensaje..." autocomplete="off">
-    <button type="submit" class="btn-enviar">Enviar</button>
+    <button type="submit" class="env">Enviar</button>
   </form>
 </div>
 
-<script>
-const FIREBASE_URL = "PEGA_AQUI_TU_URL_DE_FIREBASE";
-const CLOUD_NAME = "b1x2v83x";
-const UPLOAD_PRESET = "chat_clase";
+<script type="module">
+const FIREBASE_URL = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
+const CLOUD = "b1x2v83x", PRESET = "chat_clase";
 
-let miNombre = localStorage.getItem("nombreClaseOk") || "";
-const modal = document.getElementById("modal");
-const estado = document.getElementById("estado");
-const caja = document.getElementById("caja");
-let enviarMensaje = null;
+let nom = localStorage.getItem("nomClase") || "";
+const modal = document.getElementById("modal"), st = document.getElementById("st"), caja = document.getElementById("caja");
 
-function revisarNombre() {
-  if (!miNombre) {
-    modal.style.display = "flex";
-  } else {
-    modal.style.display = "none";
-    estado.textContent = "● En línea: " + miNombre;
-  }
+function checkNom() {
+  if (!nom) modal.style.display = "flex";
+  else { modal.style.display = "none"; st.textContent = "● En línea: " + nom; }
 }
-
-document.getElementById("formReg").addEventListener("submit", (e) => {
+document.getElementById("fReg").onsubmit = e => {
   e.preventDefault();
-  const val = document.getElementById("inNombre").value.trim();
-  if (!val) return;
-  miNombre = val;
-  localStorage.setItem("nombreClaseOk", miNombre);
-  revisarNombre();
-});
+  nom = document.getElementById("inNom").value.trim();
+  if (nom) { localStorage.setItem("nomClase", nom); checkNom(); }
+};
+document.getElementById("bNom").onclick = () => { document.getElementById("inNom").value = nom; modal.style.display = "flex"; };
+caja.onclick = e => {
+  if (e.target.tagName === "IMG") { document.getElementById("imgFull").src = e.target.src; document.getElementById("visor").style.display = "flex"; }
+  if (e.target.classList.contains("del") && borrarMsg) borrarMsg(e.target.dataset.id);
+};
+checkNom();
 
-document.getElementById("btnNom").addEventListener("click", () => {
-  document.getElementById("inNombre").value = miNombre;
-  modal.style.display = "flex";
-});
+const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
+const { initializeApp } = await import(cdn + "firebase-app.js");
+const { getDatabase, ref, push, remove, onChildAdded, onChildRemoved } = await import(cdn + "firebase-database.js");
+const db = getDatabase(initializeApp({ databaseURL: FIREBASE_URL }));
+const listaRef = ref(db, "mensajes_clase");
 
-revisarNombre();
+onChildAdded(listaRef, s => pintar(s.key, s.val()));
+onChildRemoved(listaRef, s => { const el = document.getElementById("m-" + s.key); if (el) el.remove(); });
+const enviarMsg = obj => push(listaRef, obj);
+const borrarMsg = id => { if (confirm("¿Eliminar este mensaje para todos?")) remove(ref(db, "mensajes_clase/" + id)); };
 
-// Iniciar conexión (Firebase si está configurado, o MQTT en vivo si aún no)
-async function iniciarMotor() {
-  if (FIREBASE_URL.startsWith("https://")) {
-    const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
-    const { initializeApp } = await import(cdn + "firebase-app.js");
-    const { getDatabase, ref, push, onChildAdded } = await import(cdn + "firebase-database.js");
-    const app = initializeApp({ databaseURL: FIREBASE_URL });
-    const dbRef = ref(getDatabase(app), "mensajes_clase");
-    onChildAdded(dbRef, (s) => pintar(s.val()));
-    enviarMensaje = (obj) => push(dbRef, obj);
-  } else {
-    const s = document.createElement("script");
-    s.src = "https://unpkg" + ".com/mqtt/dist/mqtt.min.js";
-    s.onload = () => {
-      const CANAL = "clase/ciencias/ricardo2026/sala_ok";
-      const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
-      client.on("connect", () => client.subscribe(CANAL));
-      client.on("message", (t, m) => { if (t === CANAL) pintar(JSON.parse(m.toString())); });
-      enviarMensaje = (obj) => client.publish(CANAL, JSON.stringify(obj));
-    };
-    document.head.appendChild(s);
-  }
-}
-iniciarMotor();
+const hr = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0'); };
 
-function hora() {
-  const d = new Date();
-  return d.getHours().toString().padStart(2,'0') + ":" + d.getMinutes().toString().padStart(2,'0');
-}
-
-document.getElementById("formChat").addEventListener("submit", (e) => {
+document.getElementById("fChat").onsubmit = e => {
   e.preventDefault();
-  if (!miNombre) return revisarNombre();
+  if (!nom) return checkNom();
   const txt = document.getElementById("inTxt").value.trim();
-  if (!txt || !enviarMensaje) return;
-  enviarMensaje({ autor: miNombre, tipo: "texto", contenido: txt, hora: hora() });
+  if (!txt) return;
+  enviarMsg({ a: nom, t: "txt", c: txt, h: hr() });
   document.getElementById("inTxt").value = "";
-});
+};
 
 const inFile = document.getElementById("inFile");
-document.getElementById("btnFile").addEventListener("click", () => inFile.click());
-inFile.addEventListener("change", async () => {
-  if (!miNombre) return revisarNombre();
-  const f = inFile.files[0];
-  if (!f) return;
-  const tipo = f.type.startsWith("video/") ? "video" : "imagen";
-  estado.textContent = "⏳ Subiendo " + tipo + "...";
-  const url = await subirArchivo(f);
-  if (url && enviarMensaje) enviarMensaje({ autor: miNombre, tipo, contenido: url, hora: hora() });
-  estado.textContent = "● En línea: " + miNombre;
-  inFile.value = "";
-});
+document.getElementById("bFile").onclick = () => inFile.click();
+inFile.onchange = async () => {
+  if (!nom) return checkNom();
+  const f = inFile.files[0]; if (!f) return;
+  const t = f.type.startsWith("video/") ? "vid" : "img";
+  st.textContent = "⏳ Subiendo...";
+  const url = await subir(f);
+  if (url) enviarMsg({ a: nom, t, c: url, h: hr() });
+  st.textContent = "● En línea: " + nom; inFile.value = "";
+};
 
-let rec, chunks = [], grabando = false;
-const btnVoz = document.getElementById("btnVoz");
-btnVoz.addEventListener("click", async () => {
-  if (!miNombre) return revisarNombre();
-  if (!grabando) {
+let rec, ch = [], grab = false;
+const bVoz = document.getElementById("bVoz");
+bVoz.onclick = async () => {
+  if (!nom) return checkNom();
+  if (!grab) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      rec = new MediaRecorder(stream);
-      chunks = [];
-      rec.ondataavailable = e => chunks.push(e.data);
+      rec = new MediaRecorder(stream); ch = [];
+      rec.ondataavailable = e => ch.push(e.data);
       rec.onstop = async () => {
-        const blob = new Blob(chunks, { type: "audio/webm" });
-        estado.textContent = "⏳ Enviando voz...";
-        const url = await subirArchivo(blob);
-        if (url && enviarMensaje) enviarMensaje({ autor: miNombre, tipo: "audio", contenido: url, hora: hora() });
-        estado.textContent = "● En línea: " + miNombre;
-        stream.getTracks().forEach(t => t.stop());
+        st.textContent = "⏳ Enviando audio...";
+        const url = await subir(new Blob(ch, { type: "audio/webm" }));
+        if (url) enviarMsg({ a: nom, t: "aud", c: url, h: hr() });
+        st.textContent = "● En línea: " + nom;
+        stream.getTracks().forEach(x => x.stop());
       };
-      rec.start(); grabando = true; btnVoz.classList.add("grabando");
-      estado.textContent = "🔴 Grabando... (Pulsa de nuevo para enviar)";
-    } catch { alert("Permite el micrófono en el navegador."); }
-  } else { rec.stop(); grabando = false; btnVoz.classList.remove("grabando"); }
-});
+      rec.start(); grab = true; bVoz.classList.add("rec"); st.textContent = "🔴 Grabando...";
+    } catch { alert("Activa el micrófono"); }
+  } else { rec.stop(); grab = false; bVoz.classList.remove("rec"); }
+};
 
-async function subirArchivo(archivo) {
-  const fd = new FormData();
-  fd.append("file", archivo);
-  fd.append("upload_preset", UPLOAD_PRESET);
+async function subir(f) {
+  const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", PRESET);
   const dom = "api.cloudinary";
-  const r = await fetch(`https://${dom}.com/v1_1/${CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
-  const data = await r.json();
-  if (!data.secure_url) { alert("Error al subir archivo: " + (data.error?.message || "Revisa Cloudinary")); return null; }
-  return data.secure_url;
+  const r = await fetch(`https://${dom}.com/v1_1/${CLOUD}/auto/upload`, { method: "POST", body: fd });
+  const d = await r.json(); return d.secure_url || null;
 }
 
-function pintar(d) {
+function pintar(id, d) {
+  const mio = d.a === nom;
   const div = document.createElement("div");
-  div.className = "burbuja" + (d.autor === miNombre ? " propia" : "");
-  let c = "";
-  if (d.tipo === "texto") { const p = document.createElement("p"); p.appendChild(document.createTextNode(d.contenido)); c = `<div>${p.innerHTML}</div>`; }
-  else if (d.tipo === "imagen") c = `<img src="${d.contenido}">`;
-  else if (d.tipo === "video") c = `<video src="${d.contenido}" controls></video>`;
-  else if (d.tipo === "audio") c = `<audio src="${d.contenido}" controls></audio>`;
-  div.innerHTML = `<div class="autor">${d.autor}</div>${c}<div class="hora">${d.hora}</div>`;
-  caja.appendChild(div);
-  caja.scrollTop = caja.scrollHeight;
+  div.id = "m-" + id;
+  div.className = "msg" + (mio ? " yo" : "");
+  let b = "";
+  if (d.t === "txt") { const p = document.createElement("p"); p.textContent = d.c; b = `<div>${p.innerHTML}</div>`; }
+  else if (d.t === "img") b = `<img src="${d.c}">`;
+  else if (d.t === "vid") b = `<video src="${d.c}" controls></video>`;
+  else if (d.t === "aud") b = `<audio src="${d.c}" controls></audio>`;
+  const btnDel = mio ? `<button type="button" class="del" data-id="${id}" title="Eliminar">🗑️</button>` : "";
+  div.innerHTML = `<div class="mhead"><span class="aut">${d.a}</span>${btnDel}</div>${b}<div class="hr">${d.h}</div>`;
+  caja.appendChild(div); caja.scrollTop = caja.scrollHeight;
 }
 </script>
 </body>
