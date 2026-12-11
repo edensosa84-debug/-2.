@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Chat de Clase</title>
 <style>
-:root{--prim:#2563eb;--prim-h:#1d4ed8;--bg:#e2e8f0;--chat-bg:#efeae2;--propia:#d9fdd3;--ajena:#fff;--txt:#1e293b;--sub:#64748b}
+:root{--prim:#2563eb;--bg:#e2e8f0;--chat:#efeae2;--yo:#d9fdd3;--otro:#fff;--txt:#1e293b;--sub:#64748b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);margin:0;display:flex;justify-content:center;align-items:center;height:100dvh;color:var(--txt)}
 .modal,.visor{position:fixed;inset:0;display:none;justify-content:center;align-items:center;padding:20px;backdrop-filter:blur(4px)}
@@ -19,18 +19,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .box button{width:100%;padding:12px;background:var(--prim);color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
 .app{background:#fff;width:100%;max-width:760px;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:768px){.app{height:92dvh;border-radius:18px;box-shadow:0 12px 32px rgba(15,23,42,.12)}}
-.top{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.top{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top h1{margin:0;font-size:17px}
 .st{font-size:12px;color:#4ade80;margin-top:3px}
-.bnom{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12px}
-.chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background-color:var(--chat-bg);background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:20px 20px}
-.msg{background:var(--ajena);padding:10px 14px;border-radius:14px;border-top-left-radius:4px;max-width:82%;align-self:flex-start;word-wrap:break-word;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.msg.yo{background:var(--propia);align-self:flex-end;border-top-left-radius:14px;border-top-right-radius:4px}
-.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.acciones{display:flex;gap:6px;align-items:center}
+.btop{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12px;white-space:nowrap}
+.btop.ok{background:#16a34a;border-color:#22c55e}
+.chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background-color:var(--chat);background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:20px 20px}
+.msg{background:var(--otro);padding:10px 14px;border-radius:14px;border-top-left-radius:4px;max-width:82%;align-self:flex-start;word-wrap:break-word;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.msg.yo{background:var(--yo);align-self:flex-end;border-top-left-radius:14px;border-top-right-radius:4px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
 .aut{font-weight:700;font-size:12px;color:#0284c7}
 .msg.yo .aut{color:#15803d}
 .del{background:0;border:0;color:#94a3b8;cursor:pointer;font-size:13px;padding:0}
-.del:hover{color:#ef4444}
 .msg img,.msg video{max-width:100%;max-height:270px;border-radius:10px;margin-top:5px;display:block}
 .msg img{cursor:zoom-in}
 .msg audio{width:230px;max-width:100%;margin-top:5px;height:36px}
@@ -39,7 +40,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .ico{background:#e2e8f0;color:#334155;border:0;border-radius:50%;width:42px;height:42px;font-size:18px;cursor:pointer;flex-shrink:0}
 .rec{background:#ef4444!important;color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
-.pie input[type="text"]{flex:1;padding:11px 16px;border:1px solid #cbd5e1;border-radius:24px;font-size:15px;outline:none;min-width:0}
+.pie input[type="text"]{flex:1;padding:11px 16px;border:1px solid #cbd5e1;border-radius:24px;font-size:16px;outline:none;min-width:0}
 .env{background:var(--prim);color:#fff;border:0;padding:0 18px;height:42px;border-radius:24px;font-weight:600;font-size:14px;cursor:pointer;flex-shrink:0}
 </style>
 </head>
@@ -48,23 +49,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div class="modal" id="modal">
   <form class="box" id="fReg">
     <h3>Bienvenido a la Clase</h3>
-    <p>Escribe tu nombre para unirte a la sala:</p>
+    <p>Escribe tu nombre para unirte:</p>
     <input type="text" id="inNom" placeholder="Ej. María Pérez" required>
-    <button type="submit">Entrar al Chat</button>
+    <button type="submit">Entrar</button>
   </form>
 </div>
 
-<div class="visor" id="visor" onclick="this.style.display='none'">
-  <img id="imgFull" src="">
-</div>
+<div class="visor" id="visor" onclick="this.style.display='none'"><img id="imgFull" src=""></div>
 
 <div class="app">
   <div class="top">
-    <div>
-      <h1>Chat Grupal - Clase</h1>
-      <div class="st" id="st">Conectando...</div>
+    <div><h1>Chat Grupal - Clase</h1><div class="st" id="st">Conectando...</div></div>
+    <div class="acciones">
+      <button type="button" class="btop" id="bNotif">🔔 Avisos</button>
+      <button type="button" class="btop" id="bNom">Nombre</button>
     </div>
-    <button type="button" class="bnom" id="bNom">Cambiar nombre</button>
   </div>
   <div class="chat" id="caja"></div>
   <form class="pie" id="fChat">
@@ -75,50 +74,67 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <button type="submit" class="env">Enviar</button>
   </form>
 </div>
-
 <script type="module">
-const FIREBASE_URL = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
-const CLOUD = "b1x2v83x", PRESET = "chat_clase";
+const FB = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
+const CL = "b1x2v83x", PR = "chat_clase";
 
 let nom = localStorage.getItem("nomClase") || "";
-const modal = document.getElementById("modal"), st = document.getElementById("st"), caja = document.getElementById("caja");
+const modal = document.getElementById("modal"), st = document.getElementById("st"), caja = document.getElementById("caja"), bNotif = document.getElementById("bNotif");
+
+function ocultarBotonAvisos() {
+  bNotif.style.display = "none";
+  localStorage.setItem("avisosVistos", "1");
+}
+
+if (!("Notification" in window) || Notification.permission === "granted" || localStorage.getItem("avisosVistos") === "1") {
+  bNotif.style.display = "none";
+}
+
+bNotif.onclick = async () => {
+  ocultarBotonAvisos();
+  if ("Notification" in window && Notification.permission !== "denied") {
+    const res = await Notification.requestPermission();
+    if (res === "granted") {
+      new Notification("Chat de Clase", { body: "¡Avisos activados!" });
+    }
+  }
+};
+
+function avisar(d) {
+  if (d.a !== nom && "Notification" in window && Notification.permission === "granted" && document.hidden) {
+    const t = d.t === "txt" ? d.c : d.t === "img" ? "📷 Foto" : d.t === "vid" ? "🎥 Video" : "🎤 Nota de voz";
+    const n = new Notification("Mensaje de " + d.a, { body: t });
+    n.onclick = () => { window.focus(); n.close(); };
+  }
+}
 
 function checkNom() {
   if (!nom) modal.style.display = "flex";
   else { modal.style.display = "none"; st.textContent = "● En línea: " + nom; }
 }
-document.getElementById("fReg").onsubmit = e => {
-  e.preventDefault();
-  nom = document.getElementById("inNom").value.trim();
-  if (nom) { localStorage.setItem("nomClase", nom); checkNom(); }
-};
+document.getElementById("fReg").onsubmit = e => { e.preventDefault(); nom = document.getElementById("inNom").value.trim(); if (nom) { localStorage.setItem("nomClase", nom); checkNom(); } };
 document.getElementById("bNom").onclick = () => { document.getElementById("inNom").value = nom; modal.style.display = "flex"; };
 caja.onclick = e => {
   if (e.target.tagName === "IMG") { document.getElementById("imgFull").src = e.target.src; document.getElementById("visor").style.display = "flex"; }
-  if (e.target.classList.contains("del") && borrarMsg) borrarMsg(e.target.dataset.id);
+  if (e.target.classList.contains("del") && confirm("¿Eliminar mensaje?")) remove(ref(db, "mensajes_clase/" + e.target.dataset.id));
 };
 checkNom();
 
 const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
 const { initializeApp } = await import(cdn + "firebase-app.js");
 const { getDatabase, ref, push, remove, onChildAdded, onChildRemoved } = await import(cdn + "firebase-database.js");
-const db = getDatabase(initializeApp({ databaseURL: FIREBASE_URL }));
-const listaRef = ref(db, "mensajes_clase");
+const db = getDatabase(initializeApp({ databaseURL: FB })), lista = ref(db, "mensajes_clase"), ini = Date.now();
 
-onChildAdded(listaRef, s => pintar(s.key, s.val()));
-onChildRemoved(listaRef, s => { const el = document.getElementById("m-" + s.key); if (el) el.remove(); });
-const enviarMsg = obj => push(listaRef, obj);
-const borrarMsg = id => { if (confirm("¿Eliminar este mensaje para todos?")) remove(ref(db, "mensajes_clase/" + id)); };
+onChildAdded(lista, s => { const v = s.val(); pintar(s.key, v); if (v.ts > ini) avisar(v); });
+onChildRemoved(lista, s => { const el = document.getElementById("m-" + s.key); if (el) el.remove(); });
 
+const env = o => push(lista, { ...o, ts: Date.now() });
 const hr = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0'); };
 
 document.getElementById("fChat").onsubmit = e => {
-  e.preventDefault();
-  if (!nom) return checkNom();
-  const txt = document.getElementById("inTxt").value.trim();
-  if (!txt) return;
-  enviarMsg({ a: nom, t: "txt", c: txt, h: hr() });
-  document.getElementById("inTxt").value = "";
+  e.preventDefault(); if (!nom) return checkNom();
+  const txt = document.getElementById("inTxt").value.trim(); if (!txt) return;
+  env({ a: nom, t: "txt", c: txt, h: hr() }); document.getElementById("inTxt").value = "";
 };
 
 const inFile = document.getElementById("inFile");
@@ -126,10 +142,9 @@ document.getElementById("bFile").onclick = () => inFile.click();
 inFile.onchange = async () => {
   if (!nom) return checkNom();
   const f = inFile.files[0]; if (!f) return;
-  const t = f.type.startsWith("video/") ? "vid" : "img";
   st.textContent = "⏳ Subiendo...";
   const url = await subir(f);
-  if (url) enviarMsg({ a: nom, t, c: url, h: hr() });
+  if (url) env({ a: nom, t: f.type.startsWith("video/") ? "vid" : "img", c: url, h: hr() });
   st.textContent = "● En línea: " + nom; inFile.value = "";
 };
 
@@ -140,14 +155,14 @@ bVoz.onclick = async () => {
   if (!grab) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      rec = new MediaRecorder(stream); ch = [];
+      const mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
+      rec = new MediaRecorder(stream, { mimeType: mime }); ch = [];
       rec.ondataavailable = e => ch.push(e.data);
       rec.onstop = async () => {
         st.textContent = "⏳ Enviando audio...";
-        const url = await subir(new Blob(ch, { type: "audio/webm" }));
-        if (url) enviarMsg({ a: nom, t: "aud", c: url, h: hr() });
-        st.textContent = "● En línea: " + nom;
-        stream.getTracks().forEach(x => x.stop());
+        const url = await subir(new Blob(ch, { type: mime }));
+        if (url) env({ a: nom, t: "aud", c: url, h: hr() });
+        st.textContent = "● En línea: " + nom; stream.getTracks().forEach(x => x.stop());
       };
       rec.start(); grab = true; bVoz.classList.add("rec"); st.textContent = "🔴 Grabando...";
     } catch { alert("Activa el micrófono"); }
@@ -155,24 +170,22 @@ bVoz.onclick = async () => {
 };
 
 async function subir(f) {
-  const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", PRESET);
-  const dom = "api.cloudinary";
-  const r = await fetch(`https://${dom}.com/v1_1/${CLOUD}/auto/upload`, { method: "POST", body: fd });
-  const d = await r.json(); return d.secure_url || null;
+  const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", PR);
+  const host = "api.cloudinary" + ".com";
+  const r = await fetch(`https://${host}/v1_1/${CL}/auto/upload`, { method: "POST", body: fd });
+  return (await r.json()).secure_url || null;
 }
 
 function pintar(id, d) {
-  const mio = d.a === nom;
-  const div = document.createElement("div");
-  div.id = "m-" + id;
-  div.className = "msg" + (mio ? " yo" : "");
+  const mio = d.a === nom, div = document.createElement("div");
+  div.id = "m-" + id; div.className = "msg" + (mio ? " yo" : "");
   let b = "";
   if (d.t === "txt") { const p = document.createElement("p"); p.style.margin = "0"; p.textContent = d.c; b = `<div>${p.innerHTML}</div>`; }
   else if (d.t === "img") b = `<img src="${d.c}">`;
-  else if (d.t === "vid") b = `<video src="${d.c}" controls></video>`;
+  else if (d.t === "vid") b = `<video src="${d.c}" controls playsinline></video>`;
   else if (d.t === "aud") b = `<audio src="${d.c}" controls></audio>`;
-  const btnDel = mio ? `<button type="button" class="del" data-id="${id}" title="Eliminar">🗑️</button>` : "";
-  div.innerHTML = `<div class="mhead"><span class="aut">${d.a}</span>${btnDel}</div>${b}<div class="hr">${d.h}</div>`;
+  const btnDel = mio ? `<button type="button" class="del" data-id="${id}">🗑️</button>` : "";
+  div.innerHTML = `<div class="mh"><span class="aut">${d.a}</span>${btnDel}</div>${b}<div class="hr">${d.h}</div>`;
   caja.appendChild(div); caja.scrollTop = caja.scrollHeight;
 }
 </script>
