@@ -80,7 +80,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 const FB = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
 const CL = "b1x2v83x", PR = "chat_clase";
 
-// Identificador único y privado de este dispositivo para proteger tus mensajes
 let miId = localStorage.getItem("idDispositivoClase");
 if (!miId) {
   miId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
@@ -91,7 +90,6 @@ let nom = localStorage.getItem("nomClase") || "";
 const modal = document.getElementById("modal"), st = document.getElementById("st"), caja = document.getElementById("caja"), bNotif = document.getElementById("bNotif");
 const inColor = document.getElementById("inColor"), bColor = document.getElementById("bColor");
 
-// Cargar y personalizar color de fondo
 const colorGuardado = localStorage.getItem("fondoChatClase");
 if (colorGuardado) {
   caja.style.backgroundColor = colorGuardado;
@@ -173,8 +171,8 @@ onValue(lista, (snapshot) => {
   caja.innerHTML = "";
   if (!data) return;
   const entradas = Object.entries(data);
-  entradas.forEach(([id, val]) => pintar(id, val));
-  const ultimo = entradas[entradas.length - 1][1];
+  entradas.forEach((par) => pintar(par.at(0), par.at(1)));
+  const ultimo = entradas.at(-1).at(1);
   if (ultimo && ultimo.ts > ini) avisar(ultimo);
 }, (error) => {
   st.textContent = "⚠️ Error de permisos en Firebase";
@@ -194,14 +192,14 @@ const inFile = document.getElementById("inFile");
 document.getElementById("bFile").onclick = () => inFile.click();
 inFile.onchange = async () => {
   if (!nom) return checkNom();
-  const f = inFile.files[0]; if (!f) return;
+  const f = inFile.files.item(0); if (!f) return;
   st.textContent = "⏳ Subiendo...";
   const url = await subir(f);
   if (url) env({ a: nom, t: f.type.startsWith("video/") ? "vid" : "img", c: url, h: hr() });
   st.textContent = "● En línea: " + nom; inFile.value = "";
 };
 
-let rec, ch = [], grab = false;
+let rec, ch = new Array(), grab = false;
 const bVoz = document.getElementById("bVoz");
 bVoz.onclick = async () => {
   if (!nom) return checkNom();
@@ -209,7 +207,7 @@ bVoz.onclick = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
-      rec = new MediaRecorder(stream, { mimeType: mime }); ch = [];
+      rec = new MediaRecorder(stream, { mimeType: mime }); ch = new Array();
       rec.ondataavailable = e => ch.push(e.data);
       rec.onstop = async () => {
         st.textContent = "⏳ Enviando audio...";
@@ -230,12 +228,22 @@ async function subir(f) {
 }
 
 function pintar(id, d) {
-  // Solo es tuyo si coincide con el ID privado de este dispositivo
   const mio = d.uid ? (d.uid === miId) : (d.a === nom);
   const div = document.createElement("div");
   div.id = "m-" + id; div.className = "msg" + (mio ? " yo" : "");
   let b = "";
-  if (d.t === "txt") { const p = document.createElement("p"); p.style.margin = "0"; p.textContent = d.c; b = `<div>${p.innerHTML}</div>`; }
+  if (d.t === "txt") {
+    const p = document.createElement("p");
+    p.textContent = d.c;
+    const htmlConLinks = p.innerHTML.replace(
+      /((?:https?:\/\/|www\.)[^\s<]+)/gi,
+      (url) => {
+        const href = url.startsWith("http") ? url : "https://" + url;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;text-decoration:underline;word-break:break-all;">${url}</a>`;
+      }
+    );
+    b = `<div>${htmlConLinks}</div>`;
+  }
   else if (d.t === "img") b = `<img src="${d.c}">`;
   else if (d.t === "vid") b = `<video src="${d.c}" controls playsinline></video>`;
   else if (d.t === "aud") b = `<audio src="${d.c}" controls></audio>`;
