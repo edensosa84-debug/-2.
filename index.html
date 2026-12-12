@@ -1,100 +1,694 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-  <title>Chat de Clase Pro</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="style.css">
-  <script>
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Chat de Clase</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#075e54">
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+<style>
+:root{--prim:#075e54;--sec:#128c7e;--bg:#d1d7db;--chat:#efeae2;--yo:#d9fdd3;--otro:#fff;--txt:#111b21;--sub:#667781}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);margin:0;display:flex;justify-content:center;align-items:center;height:100dvh;color:var(--txt)}
+.modal,.visor{position:fixed;inset:0;display:none;justify-content:center;align-items:center;padding:16px;backdrop-filter:blur(4px)}
+.modal{background:rgba(11,20,26,.88);z-index:100}
+.visor{background:rgba(0,0,0,.92);z-index:200;cursor:zoom-out}
+.visor img{max-width:95%;max-height:90dvh;border-radius:10px}
+.box{background:#fff;padding:24px 20px;border-radius:16px;max-width:350px;width:100%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.box h3{margin:0 0 8px;font-size:19px}
+.box p{margin:0 0 14px;font-size:13px;color:var(--sub)}
+.box input{width:100%;padding:11px;margin-bottom:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;outline:none}
+.btn-p{width:100%;padding:11px;background:var(--sec);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-s{width:100%;padding:10px;background:#e2e8f0;color:#334155;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+.avs{display:flex;justify-content:center;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.av{font-size:22px;padding:6px;border-radius:50%;cursor:pointer;border:2px solid transparent;background:#f1f5f9}
+.av.sel{border-color:var(--sec);background:#dcf8c6}
+.app{background:#fff;width:100%;max-width:760px;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(min-width:768px){.app{height:94dvh;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15)}}
+.top{background:var(--prim);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.top h1{margin:0;font-size:16px;white-space:nowrap}
+.st{font-size:11px;color:#a7f3d0;margin-top:2px}
+.acc{display:flex;gap:4px;align-items:center}
+.bt{background:rgba(255,255,255,.16);color:#fff;border:0;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:12px}
+.bt option{color:#000}
+.bt.on{background:#facc15;color:#000;font-weight:700}
+.chat{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background-color:var(--chat);background-image:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1px);background-size:18px 18px}
+.msg{background:var(--otro);padding:8px 12px;border-radius:12px;border-top-left-radius:2px;max-width:82%;align-self:flex-start;word-wrap:break-word;box-shadow:0 1px 2px rgba(0,0,0,.1);position:relative;user-select:none}
+.msg.yo{background:var(--yo);align-self:flex-end;border-top-left-radius:12px;border-top-right-radius:2px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:3px}
+.aut{font-weight:700;font-size:12px;color:#0284c7}
+.msg.yo .aut{color:#075e54}
+.mb{display:flex;gap:6px}
+.mi{background:0;border:0;color:#667781;cursor:pointer;font-size:12px;padding:0}
+.cita{background:rgba(0,0,0,.05);border-left:3px solid var(--sec);padding:4px 8px;border-radius:5px;font-size:12px;margin-bottom:5px;color:#334155}
+.msg img,.msg video{max-width:100%;max-height:250px;border-radius:8px;margin-top:4px;display:block}
+.msg img{cursor:zoom-in}
+.msg video.circ{width:190px;height:190px;border-radius:50%;object-fit:cover;border:3px solid var(--sec)}
+.msg audio{width:220px;max-width:100%;margin-top:4px;height:36px}
+.doc{display:inline-flex;align-items:center;gap:5px;background:rgba(18,140,126,.12);color:#075e54;padding:7px 10px;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px;margin-top:4px}
+.stk-box{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(7,94,84,.08);border:2px solid rgba(18,140,126,.25);border-radius:16px;padding:12px 18px;cursor:pointer;margin-top:4px;min-width:120px}
+.stk-box:active{transform:scale(.95)}
+.stk-emoji{font-size:56px;line-height:1.1}
+.stk-img{width:110px;height:110px;object-fit:contain;border-radius:10px}
+.stk-badge{margin-top:6px;background:var(--prim);color:#fff;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+.picker-pop{display:none;position:absolute;top:-38px;left:0;background:#fff;border-radius:24px;padding:4px 8px;box-shadow:0 4px 14px rgba(0,0,0,.22);gap:6px;z-index:30;border:1px solid #e2e8f0}
+.msg.yo .picker-pop{left:auto;right:0}
+.picker-pop.ver{display:flex}
+.pk-em{background:0;border:0;font-size:18px;cursor:pointer;padding:2px 4px;transition:transform .15s}
+.pk-em:hover{transform:scale(1.25)}
+.reacs-activas{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.rb{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:1px 6px;font-size:11px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.rb.mia{background:#dcf8c6;border-color:#4ade80}
+.hr{font-size:10px;color:var(--sub);text-align:right;margin-top:3px}
+.bcita{display:none;justify-content:space-between;align-items:center;background:#f0f2f5;padding:6px 12px;border-top:1px solid #cbd5e1}
+.panel-gif{display:none;flex-direction:column;background:#f8fafc;border-top:1px solid #cbd5e1;height:280px;padding:10px}
+.gif-head{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.gif-head input{flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:18px;font-size:14px;outline:none;min-width:0}
+.gif-url-btn{background:#128c7e;color:#fff;border:0;border-radius:16px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gif-close{background:#e2e8f0;border:0;border-radius:50%;width:34px;height:34px;cursor:pointer;font-weight:700;color:#334155;flex-shrink:0}
+.gif-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(min-width:500px){.gif-grid{grid-template-columns:repeat(4,1fr)}}
+.gif-item{width:100%;height:88px;object-fit:cover;border-radius:8px;cursor:pointer;background:#e2e8f0}
+.stk-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.stk-card .emo{font-size:38px;line-height:1.1}
+.stk-card img{width:64px;height:64px;object-fit:contain}
+.stk-card span{font-size:11px;font-weight:700;color:#334155;margin-top:4px;text-align:center}
+.pie{display:flex;padding:8px 10px;background:#f0f2f5;gap:5px;align-items:center;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.ico{background:#fff;color:#54656f;border:0;border-radius:50%;width:36px;height:36px;font-size:15px;cursor:pointer;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center}
+.ico-gif{font-size:11px;font-weight:800;border-radius:12px;width:auto;padding:0 7px}
+.ico-gif.activo{background:var(--sec);color:#fff}
+.rec{background:#ef4444!important;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
+.pie input[type="text"]{flex:1;padding:10px 13px;border:0;border-radius:20px;font-size:15px;outline:none;min-width:0;background:#fff}
+.env{background:var(--sec);color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:15px;cursor:pointer;flex-shrink:0}
+</style>
 </head>
 <body>
 
-  <!-- Pantalla de Bloqueo Biométrico / PIN -->
-  <div class="modal" id="modalLock">
-    <div class="box">
-      <h3>🔒 Chat Bloqueado</h3>
-      <p>Usa tu huella, reconocimiento facial o PIN de acceso.</p>
-      <button type="button" class="btn-prim" id="btnBioUnlock">👆 Desbloquear con Huella / Rostro</button>
-      <div style="margin:12px 0;font-size:12px;color:var(--sub)">— o ingresa tu PIN —</div>
-      <input type="password" id="inPin" placeholder="PIN (por defecto: 2007)" inputmode="numeric">
-      <button type="button" class="btn-sec" id="btnPinUnlock">Entrar con PIN</button>
+<div class="modal" id="mLock">
+  <div class="box">
+    <h3>🔒 Chat Bloqueado</h3>
+    <p>Desbloquea con huella/rostro o ingresa tu PIN (2007).</p>
+    <button type="button" class="btn-p" id="bBio">👆 Huella / Rostro</button>
+    <input type="password" id="inPin" placeholder="PIN (2007)" inputmode="numeric" style="margin-top:10px">
+    <button type="button" class="btn-s" id="bPin">Entrar con PIN</button>
+  </div>
+</div>
+
+<div class="modal" id="mPerfil">
+  <form class="box" id="fReg">
+    <h3>Tu Perfil</h3>
+    <div class="avs" id="lAvs">
+      <span class="av sel">🧑‍🎓</span><span class="av">👩‍🏫</span><span class="av">👨‍🏫</span><span class="av">🦊</span><span class="av">🐼</span><span class="av">🚀</span>
     </div>
+    <input type="text" id="inNom" placeholder="Escribe tu nombre..." required>
+    <button type="submit" class="btn-p">Entrar al Chat</button>
+  </form>
+</div>
+
+<div class="visor" id="visor" onclick="this.style.display='none'"><img id="imgFull" src=""></div>
+
+<div class="modal" id="mCrearStk">
+  <form class="box" id="fCrearStk">
+    <h3>🔊 Crear Sticker con Audio</h3>
+    <p>Elige una imagen y sube un sonido (MP3/M4A/WAV).</p>
+    <input type="text" id="stkNombre" placeholder="Nombre (ej. Risa, Aplausos)" required>
+    <div style="text-align:left;font-size:12px;font-weight:700;margin-bottom:4px">1. Imagen del Sticker:</div>
+    <input type="file" id="stkImgFile" accept="image/*" required>
+    <div style="text-align:left;font-size:12px;font-weight:700;margin-bottom:4px">2. Audio del Sticker:</div>
+    <input type="file" id="stkAudFile" accept="audio/*" required>
+    <button type="submit" class="btn-p" id="btnGuardarStk">Guardar Sticker Sonoro</button>
+    <button type="button" class="btn-s" id="btnCerrarCrearStk">Cancelar</button>
+  </form>
+</div>
+
+<div class="modal" id="mCam">
+  <div class="box">
+    <h3>🎥 Videomensaje (60s)</h3>
+    <video id="pCam" autoplay muted playsinline style="width:100%;border-radius:12px;background:#000;margin-bottom:8px;max-height:240px;object-fit:cover"></video>
+    <div id="cCam" style="font-weight:700;color:#ef4444;margin-bottom:10px">00:00 / 01:00</div>
+    <button type="button" class="btn-p" id="bStopCam" style="background:#ef4444">⏹ Enviar Video</button>
+    <button type="button" class="btn-s" id="bCanCam">Cancelar</button>
   </div>
+</div>
 
-  <!-- Modal de Perfil y Avatar -->
-  <div class="modal" id="modalPerfil">
-    <form class="box" id="fReg">
-      <h3>Tu Perfil en Clase</h3>
-      <p>Elige un avatar y escribe tu nombre:</p>
-      <div class="avatares" id="listaAvatares">
-        <span class="av sel">🧑‍🎓</span><span class="av">👩‍🏫</span><span class="av">👨‍🏫</span>
-        <span class="av">🦊</span><span class="av">🐼</span><span class="av">🚀</span><span class="av">⚡</span>
-      </div>
-      <input type="text" id="inNom" placeholder="Tu nombre..." required>
-      <button type="submit" class="btn-prim">Guardar y Entrar</button>
-    </form>
-  </div>
-
-  <!-- Visor de Imágenes Ampliadas -->
-  <div class="visor" id="visor" onclick="this.style.display='none'"><img id="imgFull" src=""></div>
-
-  <!-- Grabador de Videomensaje Instantáneo (hasta 60s) -->
-  <div class="modal" id="modalCam">
-    <div class="box">
-      <h3>🎥 Videomensaje (máx. 60s)</h3>
-      <video id="prevCam" autoplay muted playsinline style="width:100%;border-radius:12px;background:#000;margin-bottom:10px;max-height:260px;object-fit:cover"></video>
-      <div id="cronoCam" style="font-weight:700;color:#ef4444;margin-bottom:10px">00:00 / 01:00</div>
-      <button type="button" class="btn-prim" id="btnStopCam" style="background:#ef4444">⏹ Enviar Videomensaje</button>
-      <button type="button" class="btn-sec" id="btnCancelCam">Cancelar</button>
+<div class="app">
+  <header class="top">
+    <div><h1 id="tSala">Chat de Clase</h1><div class="st" id="st">Conectando...</div></div>
+    <div class="acc">
+      <select id="sTemp" class="bt" title="Temporizador"><option value="0">⏳</option><option value="60000">1m</option><option value="3600000">1h</option><option value="86400000">24h</option></select>
+      <button type="button" class="bt" id="bNotas" title="Bloc de notas">📝</button>
+      <input type="color" id="inCol" value="#efeae2" hidden>
+      <button type="button" class="bt" id="bCol" title="Fondo">🎨</button>
+      <button type="button" class="bt" id="bLock" title="Bloquear">🔒</button>
+      <button type="button" class="bt" id="bNom" title="Perfil">👤</button>
     </div>
-  </div>
+  </header>
 
-  <div class="app">
-    <header class="top">
-      <div>
-        <h1 id="tituloSala">Chat de Clase</h1>
-        <div class="st" id="st">Conectando...</div>
-      </div>
-      <div class="acciones">
-        <select id="selTemp" class="btop" title="Mensajes temporales">
-          <option value="0">⏳ Off</option>
-          <option value="60000">⏳ 1m</option>
-          <option value="3600000">⏳ 1h</option>
-          <option value="86400000">⏳ 24h</option>
-        </select>
-        <button type="button" class="btop" id="bNotas" title="Bloc de notas personal">📝 Notas</button>
-        <input type="color" id="inColor" value="#efeae2" hidden>
-        <button type="button" class="btop" id="bColor" title="Color de fondo">🎨</button>
-        <button type="button" class="btop" id="bLock" title="Bloquear chat">🔒</button>
-        <button type="button" class="btop" id="bNom" title="Perfil y Avatar">👤</button>
-      </div>
-    </header>
+  <div class="chat" id="caja"></div>
 
-    <div class="chat" id="caja"></div>
-
-    <!-- Barra de Cita (Responder a un mensaje) -->
-    <div class="barra-cita" id="barraCita">
-      <div>
-        <div style="font-size:11px;font-weight:700;color:var(--prim)" id="citaAutor">Respondiendo a...</div>
-        <div style="font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px" id="citaTexto"></div>
-      </div>
-      <button type="button" id="btnCancelarCita" style="background:0;border:0;font-size:16px;cursor:pointer;color:var(--sub)">✕</button>
+  <div class="panel-gif" id="panelGif">
+    <div class="gif-head">
+      <input type="search" id="inBuscarGif" placeholder="Buscar GIFs (ej. tiktok, lyna, risa)...">
+      <button type="button" class="gif-url-btn" id="btnPegarGif">+ URL</button>
+      <button type="button" class="gif-close" id="btnCerrarGif">✕</button>
     </div>
-
-    <form class="pie" id="fChat">
-      <input type="file" id="inFile" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" hidden>
-      <button type="button" class="ico" id="bFile" title="Subir foto, video o documento">📎</button>
-      <button type="button" class="ico" id="bCam" title="Videomensaje de 60s">🎥</button>
-      <button type="button" class="ico" id="bVoz" title="Nota de voz">🎤</button>
-      <input type="text" id="inTxt" placeholder="Escribe (*negrita*, _cursiva_, - lista)..." autocomplete="off">
-      <button type="submit" class="env">Enviar</button>
-    </form>
+    <div class="gif-grid" id="gridGifs"></div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <div class="panel-gif" id="panelStk">
+    <div class="gif-head">
+      <strong style="font-size:13px;flex:1;text-align:left;color:#075e54">🔊 Stickers con Audio</strong>
+      <button type="button" class="gif-url-btn" id="btnAbrirCrearStk">+ Crear</button>
+      <button type="button" class="gif-close" id="btnCerrarStk">✕</button>
+    </div>
+    <div class="gif-grid" id="gridStks"></div>
+  </div>
+
+  <div class="bcita" id="bCita">
+    <div><div style="font-size:11px;font-weight:700;color:#075e54" id="cAut"></div><div style="font-size:12px;color:#667781" id="cTxt"></div></div>
+    <button type="button" id="bCanCita" style="background:0;border:0;font-size:15px;cursor:pointer">✕</button>
+  </div>
+
+  <form class="pie" id="fChat">
+    <input type="file" id="inFile" accept="image/*,image/gif,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" hidden>
+    <button type="button" class="ico" id="bFile" title="Subir archivo">📎</button>
+    <button type="button" class="ico ico-gif" id="bGif" title="GIFs">GIF</button>
+    <button type="button" class="ico ico-gif" id="bStk" title="Stickers con audio">🔊</button>
+    <button type="button" class="ico" id="bCam" title="Videomensaje 60s">🎥</button>
+    <button type="button" class="ico" id="bVoz" title="Audio">🎤</button>
+    <input type="text" id="inTxt" placeholder="Mensaje..." autocomplete="off">
+    <button type="submit" class="env">➤</button>
+  </form>
+</div>
+<script type="module">
+const FB = "https://chat-clase-f7b1a-default-rtdb" + ".firebaseio.com";
+const CL = "b1x2v83x", PR = "chat_clase";
+const KLIPY_KEY = "ZVpoddLQlCkrma2XCuCFsMdvkd4zgKh8XrGngGToCLi2KR0qWihtzRmP8VdBsAzq";
+
+let miId = localStorage.getItem("idDispositivoClase");
+if (!miId) { miId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); localStorage.setItem("idDispositivoClase", miId); }
+
+let nom = localStorage.getItem("nomClase") || "";
+let av = localStorage.getItem("avClase") || "🧑‍🎓";
+let notas = false, cita = null, ultimos = new Array();
+const vistosT = {};
+
+const mPerfil = document.getElementById("mPerfil"), mLock = document.getElementById("mLock"), st = document.getElementById("st"), caja = document.getElementById("caja");
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".picker-pop") && !e.target.closest(".msg")) {
+    document.querySelectorAll(".picker-pop.ver").forEach(p => p.classList.remove("ver"));
+  }
+});
+
+let audioCtx = null;
+function reproducirEfecto(tipo) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (tipo === "aplausos") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      osc.frequency.setValueAtTime(783.99, now + 0.2);
+      osc.frequency.setValueAtTime(1046.5, now + 0.3);
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+      osc.start(now); osc.stop(now + 0.55);
+    } else if (tipo === "risa") {
+      osc.type = "sine";
+      [0, 0.12, 0.24, 0.36].forEach((t, i) => osc.frequency.setValueAtTime(600 - i * 40, now + t));
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+      osc.start(now); osc.stop(now + 0.5);
+    } else if (tipo === "alerta") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.linearRampToValueAtTime(880, now + 0.25);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+      osc.start(now); osc.stop(now + 0.4);
+    } else if (tipo === "fail") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.linearRampToValueAtTime(110, now + 0.5);
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+      osc.start(now); osc.stop(now + 0.55);
+    } else if (tipo === "beso") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(900, now);
+      osc.frequency.exponentialRampToValueAtTime(1600, now + 0.15);
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(700, now);
+      osc.frequency.setValueAtTime(950, now + 0.12);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    }
+  } catch {}
+}
+
+function sonarSticker(audioUrl) {
+  if (!audioUrl) return;
+  if (audioUrl.startsWith("fx:")) reproducirEfecto(audioUrl.slice(3));
+  else new Audio(audioUrl).play().catch(() => {});
+}
+
+const panelStk = document.getElementById("panelStk");
+const bStk = document.getElementById("bStk");
+const gridStks = document.getElementById("gridStks");
+let stickersGuardados = new Array();
+
+const stickersBase = new Array(
+  { nombre: "¡Bravo!", emo: "👏", aud: "fx:aplausos" },
+  { nombre: "Jajaja", emo: "😂", aud: "fx:risa" },
+  { nombre: "¡Atención!", emo: "😱", aud: "fx:alerta" },
+  { nombre: "Ups / Fail", emo: "💀", aud: "fx:fail" },
+  { nombre: "¡Genial!", emo: "❤️", aud: "fx:beso" },
+  { nombre: "¡Fuego!", emo: "🔥", aud: "fx:pop" }
+);
+
+function pintarPanelStickers() {
+  gridStks.innerHTML = "";
+  const todos = stickersBase.concat(stickersGuardados);
+  todos.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "stk-card";
+    const visual = s.img ? `<img src="${s.img}" loading="lazy">` : `<div class="emo">${s.emo}</div>`;
+    card.innerHTML = `${visual}<span>🔊 ${s.nombre}</span>`;
+    card.onclick = () => {
+      if (!nom) return checkNom();
+      sonarSticker(s.aud);
+      env({ a: nom, t: "stk", c: s.img || "", emo: s.emo || "", aud: s.aud, nombreStk: s.nombre, h: hr() });
+      cerrarPaneles();
+    };
+    gridStks.appendChild(card);
+  });
+}
+
+function cerrarPaneles() {
+  panelGif.style.display = "none"; bGif.classList.remove("activo");
+  panelStk.style.display = "none"; bStk.classList.remove("activo");
+}
+
+bStk.onclick = () => {
+  const abierto = panelStk.style.display === "flex";
+  cerrarPaneles();
+  if (!abierto) { panelStk.style.display = "flex"; bStk.classList.add("activo"); pintarPanelStickers(); }
+};
+document.getElementById("btnCerrarStk").onclick = cerrarPaneles;
+document.getElementById("btnAbrirCrearStk").onclick = () => (document.getElementById("mCrearStk").style.display = "flex");
+document.getElementById("btnCerrarCrearStk").onclick = () => (document.getElementById("mCrearStk").style.display = "none");
+
+const panelGif = document.getElementById("panelGif");
+const bGif = document.getElementById("bGif");
+const inBuscarGif = document.getElementById("inBuscarGif");
+const gridGifs = document.getElementById("gridGifs");
+let timerGif = null;
+
+const barraCats = document.createElement("div");
+barraCats.style.cssText = "display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;flex-shrink:0;";
+const categoriasGif = new Array(
+  { label: "🔥 Viral TikTok", q: "tiktok viral" },
+  { label: "👑 Lyna", q: "lyna vallejos" },
+  { label: "😂 Risa", q: "risa meme" },
+  { label: "😱 Impactado", q: "impactado" },
+  { label: "👏 Bravo", q: "aplausos" },
+  { label: "❤️ Amor", q: "te quiero" },
+  { label: "😭 Llorando", q: "llorando" }
+);
+categoriasGif.forEach(cat => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = cat.label;
+  b.style.cssText = "background:#e2e8f0;border:0;border-radius:14px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;color:#1e293b;";
+  b.onclick = () => { inBuscarGif.value = cat.q; buscarGifs(cat.q); };
+  barraCats.appendChild(b);
+});
+panelGif.insertBefore(barraCats, gridGifs);
+
+document.getElementById("btnPegarGif").onclick = () => {
+  if (!nom) return checkNom();
+  const url = prompt("Pega aquí el enlace directo del GIF (.gif):");
+  if (url && url.trim().startsWith("http")) { env({ a: nom, t: "img", c: url.trim(), h: hr() }); cerrarPaneles(); }
+};
+
+function pintarListaGifs(urls) {
+  gridGifs.innerHTML = "";
+  urls.forEach(urlGif => {
+    const img = document.createElement("img");
+    img.src = urlGif; img.className = "gif-item"; img.loading = "lazy";
+    img.onclick = () => { if (!nom) return checkNom(); env({ a: nom, t: "img", c: urlGif, h: hr() }); cerrarPaneles(); };
+    gridGifs.appendChild(img);
+  });
+}
+
+function extraerUrlsGif(obj, acc = new Set()) {
+  if (!obj) return acc;
+  if (typeof obj === "string" && obj.startsWith("http") && /\.(gif|webp)(\?|$)/i.test(obj)) acc.add(obj);
+  else if (Array.isArray(obj)) obj.forEach(item => extraerUrlsGif(item, acc));
+  else if (typeof obj === "object") Object.values(obj).forEach(val => extraerUrlsGif(val, acc));
+  return acc;
+}
+
+async function buscarGifs(consulta) {
+  const q = consulta.trim();
+  gridGifs.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:20px;font-size:13px">Cargando GIFs...</div>`;
+  try {
+    const baseKlipy = "https://api.klipy" + ".co/api/v1/" + KLIPY_KEY + "/gifs/";
+    const endpoint = q
+      ? `${baseKlipy}search?q=${encodeURIComponent(q)}&per_page=36&customer_id=${encodeURIComponent(miId)}&locale=es`
+      : `${baseKlipy}trending?per_page=36&customer_id=${encodeURIComponent(miId)}&locale=es`;
+    const res = await fetch(endpoint);
+    const json = await res.json();
+    const items = json.data?.data || json.data || json.results || json;
+    const urls = new Array();
+    if (Array.isArray(items)) {
+      items.forEach(it => {
+        const f = it.file || it.media_formats || it.images;
+        const u = f?.sm?.gif?.url || f?.md?.gif?.url || f?.hd?.gif?.url || f?.tinygif?.url || f?.gif?.url || it.url;
+        if (u && typeof u === "string") urls.push(u);
+      });
+    }
+    const finalUrls = urls.length ? urls : Array.from(extraerUrlsGif(json)).slice(0, 36);
+    if (!finalUrls.length) throw new Error("Sin resultados");
+    pintarListaGifs(finalUrls);
+  } catch {
+    gridGifs.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:20px;font-size:13px">No se encontraron GIFs. Intenta otra búsqueda o usa "+ URL".</div>`;
+  }
+}
+
+bGif.onclick = () => {
+  const abierto = panelGif.style.display === "flex";
+  cerrarPaneles();
+  if (!abierto) {
+    panelGif.style.display = "flex";
+    bGif.classList.add("activo");
+    inBuscarGif.focus();
+    if (!gridGifs.children.length) buscarGifs("");
+  }
+};
+document.getElementById("btnCerrarGif").onclick = cerrarPaneles;
+inBuscarGif.oninput = () => { clearTimeout(timerGif); timerGif = setTimeout(() => buscarGifs(inBuscarGif.value), 400); };
+document.getElementById("bLock").onclick = () => { sessionStorage.setItem("chatLock", "1"); mLock.style.display = "flex"; };
+if (sessionStorage.getItem("chatLock") === "1") mLock.style.display = "flex";
+document.getElementById("bPin").onclick = () => {
+  if (document.getElementById("inPin").value === "2007") { sessionStorage.removeItem("chatLock"); document.getElementById("inPin").value = ""; mLock.style.display = "none"; }
+  else alert("PIN incorrecto");
+};
+document.getElementById("bBio").onclick = async () => {
+  try {
+    const ch = new Uint8Array(32); crypto.getRandomValues(ch);
+    await navigator.credentials.create({ publicKey: { challenge: ch, rp: { name: "Chat" }, user: { id: new Uint8Array(16), name: "u", displayName: "U" }, pubKeyCredParams: new Array({ alg: -7, type: "public-key" }), authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 20000 } });
+    sessionStorage.removeItem("chatLock"); mLock.style.display = "none";
+  } catch { alert("Usa el PIN 2007"); }
+};
+
+document.querySelectorAll(".av").forEach(el => {
+  if (el.textContent === av) el.classList.add("sel");
+  el.onclick = () => { document.querySelectorAll(".av").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); av = el.textContent; };
+});
+const colG = localStorage.getItem("fondoChatClase");
+if (colG) { caja.style.backgroundColor = colG; document.getElementById("inCol").value = colG; }
+document.getElementById("bCol").onclick = () => document.getElementById("inCol").click();
+document.getElementById("inCol").oninput = e => { caja.style.backgroundColor = e.target.value; localStorage.setItem("fondoChatClase", e.target.value); };
+
+function checkNom() {
+  if (!nom) mPerfil.style.display = "flex";
+  else { mPerfil.style.display = "none"; st.textContent = `● En línea: ${av} ${nom}`; }
+}
+document.getElementById("fReg").onsubmit = e => {
+  e.preventDefault(); nom = document.getElementById("inNom").value.trim();
+  if (nom) { localStorage.setItem("nomClase", nom); localStorage.setItem("avClase", av); checkNom(); marcarVistos(); }
+};
+document.getElementById("bNom").onclick = () => { document.getElementById("inNom").value = nom; mPerfil.style.display = "flex"; };
+checkNom();
+
+const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
+const { initializeApp } = await import(cdn + "firebase-app.js");
+const { getDatabase, ref, push, remove, update, onValue } = await import(cdn + "firebase-database.js");
+const db = getDatabase(initializeApp({ databaseURL: FB }));
+let ruta = ref(db, "mensajes_clase"), unsub = null;
+
+onValue(ref(db, "stickers_sonoros"), snap => {
+  const data = snap.val();
+  stickersGuardados = data ? Object.values(data) : new Array();
+  if (panelStk.style.display === "flex") pintarPanelStickers();
+});
+
+document.getElementById("fCrearStk").onsubmit = async (e) => {
+  e.preventDefault();
+  const nombre = document.getElementById("stkNombre").value.trim();
+  const imgFile = document.getElementById("stkImgFile").files.item(0);
+  const audFile = document.getElementById("stkAudFile").files.item(0);
+  const btn = document.getElementById("btnGuardarStk");
+  if (!imgFile || !audFile) return;
+  btn.disabled = true; btn.textContent = "⏳ Subiendo...";
+  try {
+    const urlImg = await subir(imgFile);
+    const urlAud = await subir(audFile);
+    if (!urlImg || !urlAud) throw new Error("Error al subir archivos");
+    await push(ref(db, "stickers_sonoros"), { nombre, img: urlImg, aud: urlAud });
+    document.getElementById("fCrearStk").reset();
+    document.getElementById("mCrearStk").style.display = "none";
+  } catch (err) { alert(err.message); }
+  finally { btn.disabled = false; btn.textContent = "Guardar Sticker Sonoro"; }
+};
+
+function escuchar() {
+  if (unsub) unsub();
+  unsub = onValue(ruta, snap => {
+    const data = snap.val();
+    caja.innerHTML = "";
+    if (!data) { ultimos = new Array(); return; }
+    const ahora = Date.now();
+    ultimos = Object.entries(data);
+    ultimos.forEach(par => {
+      const id = par.at(0), v = par.at(1);
+      if (v.expira && ahora > v.expira) { remove(ref(db, `${notas ? "notas_" + miId : "mensajes_clase"}/${id}`)); return; }
+      const mio = v.uid ? v.uid === miId : v.a === nom;
+      if (!notas && mio && v.vistos) {
+        const lec = Object.values(v.vistos).at(-1);
+        const prev = Reflect.get(vistosT, id);
+        if (lec && (!prev || prev.lec !== lec)) {
+          Reflect.set(vistosT, id, { lec, hasta: Date.now() + 4000 });
+          setTimeout(() => { const s = document.getElementById("chk-" + id); if (s) { s.textContent = "✓✓"; s.style.color = "#0284c7"; } }, 4050);
+        }
+      }
+      pintar(id, v);
+    });
+    if (!notas) marcarVistos();
+  }, () => { st.textContent = "⚠️ Revisa Reglas en Firebase"; st.style.color = "#fca5a5"; });
+}
+escuchar();
+
+document.getElementById("bNotas").onclick = e => {
+  notas = !notas; e.target.classList.toggle("on", notas);
+  document.getElementById("tSala").textContent = notas ? "📝 Bloc de Notas" : "Chat de Clase";
+  ruta = ref(db, notas ? "notas_" + miId : "mensajes_clase");
+  escuchar();
+};
+
+function marcarVistos() {
+  if (!nom || document.hidden || notas) return;
+  ultimos.forEach(par => {
+    const id = par.at(0), d = par.at(1);
+    const mio = d.uid ? d.uid === miId : d.a === nom;
+    if (!mio && (!d.vistos || !Reflect.get(d.vistos, miId))) update(ref(db, `mensajes_clase/${id}/vistos`), { [miId]: nom });
+  });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) marcarVistos(); });
+
+const hr = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+
+function env(o) {
+  const t = Number(document.getElementById("sTemp").value);
+  const p = { ...o, av, uid: miId, ts: Date.now() };
+  if (t > 0) p.expira = Date.now() + t;
+  if (cita) { p.cita = cita; cita = null; document.getElementById("bCita").style.display = "none"; }
+  push(ruta, p).catch(() => alert("Error al enviar. Revisa conexión o Firebase."));
+}
+
+document.getElementById("bCanCita").onclick = () => { cita = null; document.getElementById("bCita").style.display = "none"; };
+document.getElementById("fChat").onsubmit = e => {
+  e.preventDefault(); if (!nom) return checkNom();
+  const txt = document.getElementById("inTxt").value.trim(); if (!txt) return;
+  env({ a: nom, t: "txt", c: txt, h: hr() }); document.getElementById("inTxt").value = "";
+};
+
+function fmt(txt) {
+  const p = document.createElement("p"); p.textContent = txt;
+  return p.innerHTML
+    .replace(/\*([^*]+)\*/g, "<strong>$1</strong>")
+    .replace(/_([^_]+)_/g, "<em>$1</em>")
+    .replace(/(?:^|\n)-\s+(.+)/g, "<br>• $1")
+    .replace(/((?:https?:\/\/|www\.)[^\s<]+)/gi, u => `<a href="${u.startsWith("http") ? u : "https://" + u}" target="_blank" style="color:#0284c7;text-decoration:underline;word-break:break-all">${u}</a>`);
+}
+
+async function subir(f) {
+  const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", PR);
+  const host = "api.cloudinary" + ".com";
+  const r = await fetch(`https://${host}/v1_1/${CL}/auto/upload`, { method: "POST", body: fd });
+  return (await r.json()).secure_url || null;
+}
+
+const inFile = document.getElementById("inFile");
+document.getElementById("bFile").onclick = () => inFile.click();
+inFile.onchange = async () => {
+  if (!nom) return checkNom();
+  const f = inFile.files.item(0); if (!f) return;
+  st.textContent = "⏳ Subiendo...";
+  const url = await subir(f);
+  if (url) {
+    const t = f.type.startsWith("image/") ? "img" : f.type.startsWith("video/") ? "vid" : f.type.startsWith("audio/") ? "aud" : "doc";
+    env({ a: nom, t, c: url, nd: f.name, h: hr() });
+  }
+  st.textContent = `● En línea: ${av} ${nom}`; inFile.value = "";
+};
+
+let rec, ch = new Array(), grab = false, tVoz = null;
+const bVoz = document.getElementById("bVoz");
+bVoz.onclick = async () => {
+  if (!nom) return checkNom();
+  if (!grab) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const m = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
+      rec = new MediaRecorder(s, { mimeType: m }); ch = new Array();
+      rec.ondataavailable = e => ch.push(e.data);
+      rec.onstop = async () => {
+        clearTimeout(tVoz); st.textContent = "⏳ Enviando audio...";
+        const url = await subir(new Blob(ch, { type: m }));
+        if (url) env({ a: nom, t: "aud", c: url, h: hr() });
+        st.textContent = `● En línea: ${av} ${nom}`; s.getTracks().forEach(x => x.stop());
+      };
+      rec.start(); grab = true; bVoz.classList.add("rec"); st.textContent = "🔴 Grabando voz...";
+      tVoz = setTimeout(() => { if (grab) { rec.stop(); grab = false; bVoz.classList.remove("rec"); } }, 60000);
+    } catch { alert("Activa micrófono"); }
+  } else { rec.stop(); grab = false; bVoz.classList.remove("rec"); }
+};
+let cStr = null, cRec = null, cCh = new Array(), cInt = null;
+document.getElementById("bCam").onclick = async () => {
+  if (!nom) return checkNom();
+  try {
+    cStr = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+    document.getElementById("pCam").srcObject = cStr; document.getElementById("mCam").style.display = "flex";
+    cCh = new Array(); cRec = new MediaRecorder(cStr);
+    cRec.ondataavailable = e => cCh.push(e.data);
+    cRec.onstop = async () => {
+      clearInterval(cInt); document.getElementById("mCam").style.display = "none"; st.textContent = "⏳ Enviando video...";
+      const url = await subir(new Blob(cCh, { type: "video/mp4" }));
+      if (url) env({ a: nom, t: "vmsg", c: url, h: hr() });
+      st.textContent = `● En línea: ${av} ${nom}`; cStr.getTracks().forEach(x => x.stop());
+    };
+    cRec.start(); let seg = 0; document.getElementById("cCam").textContent = "00:00 / 01:00";
+    cInt = setInterval(() => { seg++; document.getElementById("cCam").textContent = `00:${String(seg).padStart(2, "0")} / 01:00`; if (seg >= 60) cRec.stop(); }, 1000);
+  } catch { alert("Activa cámara y micrófono"); }
+};
+document.getElementById("bStopCam").onclick = () => { if (cRec && cRec.state === "recording") cRec.stop(); };
+document.getElementById("bCanCam").onclick = () => { clearInterval(cInt); if (cStr) cStr.getTracks().forEach(x => x.stop()); document.getElementById("mCam").style.display = "none"; };
+
+function pintar(id, d) {
+  const mio = d.uid ? d.uid === miId : d.a === nom;
+  const div = document.createElement("div"); div.className = "msg" + (mio ? " yo" : "");
+  const cHTML = d.cita ? `<div class="cita"><strong>${d.cita.a}:</strong> ${d.cita.t}</div>` : "";
+  let b = "";
+  if (d.t === "txt") b = `<div class="tm">${fmt(d.c)}</div>`;
+  else if (d.t === "img") b = `<img src="${d.c}">`;
+  else if (d.t === "stk") {
+    const vis = d.c ? `<img class="stk-img" src="${d.c}">` : `<div class="stk-emoji">${d.emo || "🔊"}</div>`;
+    b = `<div class="stk-box" title="Toca para escuchar">${vis}<span class="stk-badge">🔊 ${d.nombreStk || "Sonar"}</span></div>`;
+  }
+  else if (d.t === "vid") b = `<video src="${d.c}" controls playsinline></video>`;
+  else if (d.t === "vmsg") b = `<video class="circ" src="${d.c}" controls playsinline></video>`;
+  else if (d.t === "aud") b = `<audio src="${d.c}" controls></audio>`;
+  else if (d.t === "doc") b = `<a class="doc" href="${d.c}" target="_blank">📄 ${d.nd || "Archivo"}</a>`;
+
+  let est = "";
+  if (mio && !notas) {
+    const iv = Reflect.get(vistosT, id), tv = d.vistos && Object.keys(d.vistos).length > 0;
+    if (iv && Date.now() < iv.hasta) est = ` <span id="chk-${id}" style="color:#15803d;font-weight:700">👁️ Visto por ${iv.lec}</span>`;
+    else if (tv) est = ` <span id="chk-${id}" style="color:#0284c7;font-weight:800">✓✓</span>`;
+    else est = ` <span id="chk-${id}" style="color:#94a3b8">✓</span>`;
+  }
+
+  const emojis = new Array("👍", "❤️", "😂", "😮", "😢", "🙏");
+  const pickerHTML = emojis.map(em => `<button type="button" class="pk-em" data-em="${em}">${em}</button>`).join("");
+
+  const reacs = d.reacciones || {};
+  const activasHTML = emojis.map(em => {
+    const cnt = Object.values(reacs).filter(x => x === em).length;
+    if (!cnt) return "";
+    return `<button type="button" class="rb ${Reflect.get(reacs, miId) === em ? "mia" : ""}" data-em="${em}">${em} ${cnt}</button>`;
+  }).join("");
+
+  div.innerHTML = `<div class="picker-pop">${pickerHTML}</div><div class="mh"><span class="aut">${d.av || "👤"} ${d.a}</span><div class="mb"><button type="button" class="mi b-cit">↩</button>${d.t === "txt" ? '<button type="button" class="mi b-tr">🌐</button>' : ""}${mio ? '<button type="button" class="mi b-del">🗑️</button>' : ""}</div></div>${cHTML}${b}${activasHTML ? `<div class="reacs-activas">${activasHTML}</div>` : ""}<div class="hr">${d.expira ? "⏳ " : ""}${d.h}${est}</div>`;
+
+  const picker = div.querySelector(".picker-pop");
+  let pressTimer = null;
+  const abrirPicker = () => {
+    document.querySelectorAll(".picker-pop.ver").forEach(p => p.classList.remove("ver"));
+    picker.classList.add("ver");
+  };
+
+  div.addEventListener("touchstart", () => { pressTimer = setTimeout(abrirPicker, 450); }, { passive: true });
+  div.addEventListener("touchend", () => clearTimeout(pressTimer));
+  div.addEventListener("touchmove", () => clearTimeout(pressTimer));
+  div.addEventListener("contextmenu", (e) => { e.preventDefault(); abrirPicker(); });
+  div.addEventListener("dblclick", abrirPicker);
+
+  const toggleReac = (em) => {
+    const base = notas ? `notas_${miId}` : "mensajes_clase";
+    update(ref(db, `${base}/${id}/reacciones`), { [miId]: Reflect.get(reacs, miId) === em ? null : em });
+    picker.classList.remove("ver");
+  };
+
+  div.querySelectorAll(".pk-em").forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); toggleReac(btn.dataset.em); }; });
+  div.querySelectorAll(".rb").forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); toggleReac(btn.dataset.em); }; });
+
+  div.querySelector(".b-cit").onclick = () => {
+    cita = { a: d.a, t: d.t === "txt" ? d.c.slice(0, 50) : `[${d.t}]` };
+    document.getElementById("cAut").textContent = "Respondiendo a " + d.a;
+    document.getElementById("cTxt").textContent = cita.t;
+    document.getElementById("bCita").style.display = "flex";
+    document.getElementById("inTxt").focus();
+  };
+
+  if (d.t === "txt") {
+    div.querySelector(".b-tr").onclick = async () => {
+      const box = div.querySelector(".tm"); box.style.opacity = "0.5";
+      try {
+        const api = "https://mymemory.translated" + ".net/get?q=";
+        const r = await fetch(`${api}${encodeURIComponent(d.c)}&langpair=Autodetect|es`);
+        const tr = (await r.json()).responseData?.translatedText;
+        if (tr) box.innerHTML += `<div style="margin-top:5px;padding-top:4px;border-top:1px dashed #cbd5e1;font-size:12px;color:#475569">🌐 ${tr}</div>`;
+      } catch {}
+      box.style.opacity = "1";
+    };
+  }
+
+  if (d.t === "img") div.querySelector("img").onclick = () => { document.getElementById("imgFull").src = d.c; document.getElementById("visor").style.display = "flex"; };
+  if (d.t === "stk") div.querySelector(".stk-box").onclick = (e) => { e.stopPropagation(); sonarSticker(d.aud); };
+  const bd = div.querySelector(".b-del");
+  if (bd) bd.onclick = () => { if (confirm("¿Eliminar?")) remove(ref(db, `${notas ? "notas_" + miId : "mensajes_clase"}/${id}`)); };
+
+  caja.appendChild(div); caja.scrollTop = caja.scrollHeight;
+}
+</script>
 </body>
 </html>
