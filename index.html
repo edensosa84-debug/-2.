@@ -90,6 +90,9 @@ let nom = localStorage.getItem("nomClase") || "";
 const modal = document.getElementById("modal"), st = document.getElementById("st"), caja = document.getElementById("caja"), bNotif = document.getElementById("bNotif");
 const inColor = document.getElementById("inColor"), bColor = document.getElementById("bColor");
 
+const vistosMostrados = {};
+let ultimosMensajes = new Array();
+
 const colorGuardado = localStorage.getItem("fondoChatClase");
 if (colorGuardado) {
   caja.style.backgroundColor = colorGuardado;
@@ -152,7 +155,7 @@ function checkNom() {
 document.getElementById("fReg").onsubmit = e => {
   e.preventDefault();
   nom = document.getElementById("inNom").value.trim();
-  if (nom) { localStorage.setItem("nomClase", nom); checkNom(); sonarAviso(); }
+  if (nom) { localStorage.setItem("nomClase", nom); checkNom(); sonarAviso(); marcarTodosVistos(); }
 };
 document.getElementById("bNom").onclick = () => { document.getElementById("inNom").value = nom; modal.style.display = "flex"; };
 caja.onclick = e => {
@@ -163,15 +166,53 @@ checkNom();
 
 const cdn = "https://www.gstatic" + ".com/firebasejs/10.12.2/";
 const { initializeApp } = await import(cdn + "firebase-app.js");
-const { getDatabase, ref, push, remove, onValue } = await import(cdn + "firebase-database.js");
+const { getDatabase, ref, push, remove, update, onValue } = await import(cdn + "firebase-database.js");
 const db = getDatabase(initializeApp({ databaseURL: FB })), lista = ref(db, "mensajes_clase"), ini = Date.now();
+function marcarTodosVistos() {
+  if (!nom || document.hidden) return;
+  ultimosMensajes.forEach((par) => {
+    const id = par.at(0), d = par.at(1);
+    const esMio = d.uid ? (d.uid === miId) : (d.a === nom);
+    if (!esMio && (!d.vistos || !Reflect.get(d.vistos, miId))) {
+      update(ref(db, `mensajes_clase/${id}/vistos`), { [miId]: nom });
+    }
+  });
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) marcarTodosVistos();
+});
 
 onValue(lista, (snapshot) => {
   const data = snapshot.val();
   caja.innerHTML = "";
-  if (!data) return;
+  if (!data) { ultimosMensajes = new Array(); return; }
   const entradas = Object.entries(data);
-  entradas.forEach((par) => pintar(par.at(0), par.at(1)));
+  ultimosMensajes = entradas;
+
+  entradas.forEach((par) => {
+    const id = par.at(0), val = par.at(1);
+    const esMio = val.uid ? (val.uid === miId) : (val.a === nom);
+    if (esMio && val.vistos) {
+      const lectores = Object.values(val.vistos);
+      const ultimoLector = lectores.at(-1);
+      const registroPrevio = Reflect.get(vistosMostrados, id);
+      if (ultimoLector && (!registroPrevio || registroPrevio.lector !== ultimoLector)) {
+        Reflect.set(vistosMostrados, id, { lector: ultimoLector, hasta: Date.now() + 4000 });
+        setTimeout(() => {
+          const span = document.getElementById("chk-" + id);
+          if (span) {
+            span.textContent = "✓✓";
+            span.style.color = "#0284c7";
+            span.style.fontWeight = "800";
+          }
+        }, 4050);
+      }
+    }
+    pintar(id, val);
+  });
+
+  marcarTodosVistos();
   const ultimo = entradas.at(-1).at(1);
   if (ultimo && ultimo.ts > ini) avisar(ultimo);
 }, (error) => {
@@ -247,8 +288,22 @@ function pintar(id, d) {
   else if (d.t === "img") b = `<img src="${d.c}">`;
   else if (d.t === "vid") b = `<video src="${d.c}" controls playsinline></video>`;
   else if (d.t === "aud") b = `<audio src="${d.c}" controls></audio>`;
+
+  let estadoHTML = "";
+  if (mio) {
+    const infoVisto = Reflect.get(vistosMostrados, id);
+    const tieneVistos = d.vistos && Object.keys(d.vistos).length > 0;
+    if (infoVisto && Date.now() < infoVisto.hasta) {
+      estadoHTML = ` <span id="chk-${id}" style="color:#15803d;font-weight:700;">👁️ Visto por ${infoVisto.lector}</span>`;
+    } else if (tieneVistos) {
+      estadoHTML = ` <span id="chk-${id}" style="color:#0284c7;font-weight:800;">✓✓</span>`;
+    } else {
+      estadoHTML = ` <span id="chk-${id}" style="color:#94a3b8;">✓</span>`;
+    }
+  }
+
   const btnDel = mio ? `<button type="button" class="del" data-id="${id}" title="Eliminar tu mensaje">🗑️</button>` : "";
-  div.innerHTML = `<div class="mh"><span class="aut">${d.a}</span>${btnDel}</div>${b}<div class="hr">${d.h}</div>`;
+  div.innerHTML = `<div class="mh"><span class="aut">${d.a}</span>${btnDel}</div>${b}<div class="hr">${d.h}${estadoHTML}</div>`;
   caja.appendChild(div); caja.scrollTop = caja.scrollHeight;
 }
 </script>
