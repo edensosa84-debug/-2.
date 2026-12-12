@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat de Clase en Línea</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 85vh;
+    }
+    .contenedor {
+      background: #ffffff;
+      max-width: 650px;
+      width: 100%;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #555;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .aviso {
+      margin-top: 25px;
+      padding: 15px;
+      background-color: #eafaf1;
+      border-left: 4px solid #27ae60;
+      color: #1e8449;
+      font-weight: bold;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="contenedor">
+  <h1>Sala de Consultas - Clase en Línea</h1>
+  <p>Bienvenido al espacio de comunicación de la clase. Utiliza la ventana de chat para enviar tus preguntas o comentarios en tiempo real.</p>
+  <div class="aviso">
+    Haz clic en el ícono de chat verde en la esquina inferior derecha para iniciar la conversación.
+  </div>
+</div>
+
+<!-- PEGA AQUÍ EL CÓDIGO <script> DE TAWK.TO CUANDO LO TENGAS -->
+
+</body>
+</html>
